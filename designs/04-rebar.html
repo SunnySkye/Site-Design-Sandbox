@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HALDEN — THE RECORD IS THE PRODUCT</title>
+<meta name="description" content="Halden. Append-only record keeping. Eight instruments. Nothing gets overwritten, ever.">
+<style>
+/* ═══════════════════════════════════════════════════════════════════
+   REBAR — theme tokens
+   ═══════════════════════════════════════════════════════════════════ */
+:root{
+  /* ── colour: three, no gradients, no tints ── */
+  --void:      #0d0d0d;
+  --bone:      #ece8df;
+  --bone-2:    #ddd8cb;
+  --orange:    #ff4d00;
+  --void-60:   #0d0d0d99;
+  --void-30:   #0d0d0d4d;
+
+  /* ── type: extreme contrast. display is an object, not a sentence ── */
+  --disp: "Haettenschweiler", "Arial Narrow Bold", "Impact", "Franklin Gothic Heavy", "Oswald", sans-serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --t-micro: 0.625rem;
+  --t-xs:  0.75rem;
+  --t-sm:  0.875rem;
+  --t-base:1rem;
+  --t-md:  1.125rem;
+  --t-lg:  clamp(1.5rem, 1rem + 2vw, 2.25rem);
+  --t-xl:  clamp(2.4rem, 1rem + 6vw, 6rem);
+  --t-mega:clamp(3.4rem, -0.5rem + 15vw, 14rem);
+  --lh-mega: 0.82;
+  --track-tight: -0.03em;
+  --track-caps: 0.16em;
+  --measure: 30em;
+
+  /* ── space ── */
+  --u: 8px;
+  --edge: clamp(14px, 2.6vw, 40px);
+  --gap: clamp(10px, 1.4vw, 22px);
+  --slab: calc(var(--u) * 11);
+
+  /* ── structure ── */
+  --bar: 3px;
+  --bar-thin: 2px;
+  --line: var(--bar) solid var(--void);
+  --radius: 0;
+  --drop: 8px 8px 0 0 var(--void);
+  --drop-o: 8px 8px 0 0 var(--orange);
+
+  /* ── motion: instant. nothing eases. ── */
+  --dur: 0ms;
+  --ease: steps(1,end);
+  --marquee: 34s;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:var(--u)}
+body{
+  margin:0;background:var(--bone);color:var(--void);
+  font:var(--t-base)/1.5 var(--sans);
+  overflow-x:hidden;
+}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+svg{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:var(--bar) solid var(--orange);outline-offset:3px}
+::selection{background:var(--orange);color:var(--void)}
+
+.shell{max-width:1680px;margin-inline:auto;padding-inline:var(--edge)}
+.mono{font-family:var(--mono);font-size:var(--t-xs);text-transform:uppercase;letter-spacing:var(--track-caps)}
+.disp{
+  font-family:var(--disp);font-weight:400;
+  text-transform:uppercase;letter-spacing:var(--track-tight);
+  line-height:var(--lh-mega);
+  font-stretch:condensed;
+}
+
+/* ═══ NAV — inline in the flow, no chrome, no sticky ═══ */
+.top{padding-block:calc(var(--u)*2) 0}
+.top__bar{display:flex;justify-content:space-between;gap:var(--gap);align-items:baseline;flex-wrap:wrap;border-bottom:var(--line);padding-bottom:calc(var(--u)*1.5)}
+.top__bar .mono{color:var(--void-60)}
+.wordmark{
+  display:block;width:100%;margin-top:calc(var(--u)*2);
+  font-family:var(--disp);font-size:var(--t-mega);line-height:.74;
+  text-transform:uppercase;letter-spacing:-0.045em;
+  border-bottom:var(--line);padding-bottom:calc(var(--u)*1);
+}
+.wordmark span{color:var(--orange)}
+.jump{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  border-bottom:var(--line);
+}
+.jump a{
+  display:flex;flex-direction:column;gap:calc(var(--u)*.5);
+  padding:calc(var(--u)*1.5) calc(var(--u)*1.5);
+  border-right:var(--bar-thin) solid var(--void);
+  font:600 var(--t-sm)/1.1 var(--sans);text-transform:uppercase;letter-spacing:.01em;
+}
+.jump a:last-child{border-right:0}
+.jump a b{font:400 var(--t-micro)/1 var(--mono);letter-spacing:var(--track-caps);color:var(--orange)}
+.jump a:hover,.jump a:focus-visible{background:var(--void);color:var(--bone)}
+.jump a:hover b,.jump a:focus-visible b{color:var(--orange)}
+
+/* ═══ MARQUEE — mix-blend-mode: difference over the orange strip ═══ */
+.strip{
+  background:var(--orange);border-bottom:var(--line);
+  overflow:hidden;position:relative;isolation:isolate;
+}
+.strip__track{
+  display:flex;width:max-content;
+  animation:slide var(--marquee) linear infinite;
+  mix-blend-mode:difference;
+  color:#fff;                      /* difference against orange → hard cyan-black inversion */
+}
+.strip__track span{
+  font-family:var(--disp);font-size:clamp(1.4rem,3.4vw,2.6rem);line-height:1.15;
+  text-transform:uppercase;letter-spacing:0.02em;padding-inline:.5em;white-space:nowrap;
+  padding-block:calc(var(--u)*1);
+}
+.strip__track span::after{content:"◆";margin-left:.5em;font-family:var(--sans);font-size:.5em;vertical-align:.35em}
+@keyframes slide{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@media (prefers-reduced-motion:reduce){ .strip__track{animation:none} }
+
+/* ═══ HERO — grid overlap, named areas ═══ */
+.hero{
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  grid-template-areas:
+    "l l l l l l l l l l l l"
+    "l l l l l l l l l l l l"
+    "s s s s s s s . m m m m";
+  gap:0 var(--gap);
+  padding-block:calc(var(--u)*4) var(--slab);
+  position:relative;
+}
+.hero__line{grid-area:l;position:relative;z-index:2}
+.hero__line h1{font-family:var(--disp);font-size:var(--t-mega);line-height:var(--lh-mega);text-transform:uppercase;letter-spacing:-0.045em;text-wrap:balance}
+.hero__line h1 em{font-style:normal}
+/* outline type only where the stroke actually paints — otherwise it stays solid */
+@supports (-webkit-text-stroke: 2px #000){
+  .hero__line h1 em{-webkit-text-stroke:2px var(--void);color:transparent}
+}
+.hero__line h1 b{font-weight:400;background:var(--orange);padding-inline:.06em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero__say{grid-area:s;margin-top:calc(var(--u)*3);align-self:start}
+.hero__say p{font-size:var(--t-md);line-height:1.4;max-width:var(--measure);font-weight:500}
+.hero__stamp{
+  grid-area:m;align-self:start;justify-self:end;
+  margin-top:calc(var(--u)*-6);z-index:3;position:relative;
+  border:var(--line);background:var(--bone);box-shadow:var(--drop-o);
+  padding:calc(var(--u)*2);max-width:320px;width:100%;
+}
+.hero__stamp dl{display:grid;grid-template-columns:1fr auto;gap:calc(var(--u)*.75) var(--gap)}
+.hero__stamp dt{font:400 var(--t-micro)/1.4 var(--mono);text-transform:uppercase;letter-spacing:var(--track-caps);color:var(--void-60)}
+.hero__stamp dd{font:600 var(--t-sm)/1.4 var(--sans);text-align:right}
+@media (max-width:900px){
+  .hero{grid-template-areas:"l l l l l l l l l l l l" "s s s s s s s s s s s s" "m m m m m m m m m m m m"}
+  .hero__stamp{justify-self:stretch;margin-top:calc(var(--u)*4);max-width:none}
+}
+.acts{display:flex;flex-wrap:wrap;gap:var(--gap);margin-top:calc(var(--u)*4)}
+.hit{
+  display:inline-flex;align-items:center;gap:.7em;
+  border:var(--line);background:var(--bone);color:var(--void);
+  padding:calc(var(--u)*1.75) calc(var(--u)*3);
+  font:700 var(--t-sm)/1 var(--sans);text-transform:uppercase;letter-spacing:.06em;
+  box-shadow:var(--drop);
+  transition:none;
+}
+.hit:hover,.hit:focus-visible{transform:translate(4px,4px);box-shadow:4px 4px 0 0 var(--void);background:var(--orange)}
+.hit--o{background:var(--orange);box-shadow:var(--drop)}
+.hit--o:hover,.hit--o:focus-visible{background:var(--void);color:var(--bone)}
+.hit--inv{background:var(--void);color:var(--bone);box-shadow:8px 8px 0 0 var(--orange)}
+.hit--inv:hover,.hit--inv:focus-visible{background:var(--orange);color:var(--void);box-shadow:4px 4px 0 0 var(--void)}
+
+/* ═══ SLABS ═══ */
+.slab{padding-block:var(--slab);border-top:var(--line)}
+.slab--dark{background:var(--void);color:var(--bone);border-top:0}
+.slab--dark :focus-visible{outline-color:var(--orange)}
+.slab--o{background:var(--orange);border-top:0}
+.slab__hd{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--gap);flex-wrap:wrap;margin-bottom:calc(var(--u)*5)}
+.slab__hd h2{font-family:var(--disp);font-size:var(--t-xl);line-height:.88;text-transform:uppercase;letter-spacing:-0.035em}
+.slab__hd h2 em{font-style:normal;color:var(--orange)}
+.slab--dark .slab__hd h2 em{color:var(--orange)}
+.slab__hd .mono{color:var(--void-60)}
+.slab--dark .slab__hd .mono{color:#ece8df99}
+
+/* ═══ THREE HARD STATEMENTS (overlapping) ═══ */
+.claims{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
+.claim{border:var(--line);background:var(--bone);padding:calc(var(--u)*3)}
+.claim:nth-child(1){grid-column:1 / span 5}
+.claim:nth-child(2){grid-column:5 / span 5;margin-top:calc(var(--u)*5);background:var(--orange);position:relative;z-index:2}
+.claim:nth-child(3){grid-column:9 / span 4;margin-top:calc(var(--u)*10);background:var(--void);color:var(--bone)}
+.claim b{display:block;font-family:var(--disp);font-size:var(--t-lg);line-height:.94;text-transform:uppercase;letter-spacing:-0.02em;margin-bottom:calc(var(--u)*1.5)}
+.claim p{font-size:var(--t-sm);line-height:1.5}
+.claim .mono{display:block;margin-bottom:calc(var(--u)*2);color:currentColor;opacity:.6}
+@media (max-width:860px){
+  .claims{grid-template-columns:minmax(0,1fr)}
+  .claim:nth-child(1),.claim:nth-child(2),.claim:nth-child(3){grid-column:1/-1;margin-top:0}
+  .claim + .claim{margin-top:calc(var(--u)*-1)}
+}
+
+/* ═══ EIGHT — broken grid ═══ */
+.eight{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
+.unit{
+  border:var(--line);padding:calc(var(--u)*2.5);
+  display:flex;flex-direction:column;gap:calc(var(--u)*1.5);
+  background:var(--bone);
+  transition:none;
+}
+.unit:hover,.unit:focus-within{background:var(--void);color:var(--bone)}
+.unit:hover .unit__n,.unit:focus-within .unit__n{color:var(--orange)}
+.unit__n{font-family:var(--disp);font-size:var(--t-lg);line-height:.8;color:var(--orange)}
+.unit h3{font-family:var(--disp);font-size:var(--t-lg);line-height:.9;text-transform:uppercase;letter-spacing:-0.02em}
+.unit p{font-size:var(--t-sm);line-height:1.48}
+.unit .mono{margin-top:auto;opacity:.55}
+.unit:nth-child(1){grid-column:1 / span 5}
+.unit:nth-child(2){grid-column:6 / span 4}
+.unit:nth-child(3){grid-column:10 / span 3;background:var(--orange)}
+.unit:nth-child(4){grid-column:1 / span 3}
+.unit:nth-child(5){grid-column:4 / span 5}
+.unit:nth-child(6){grid-column:9 / span 4}
+.unit:nth-child(7){grid-column:1 / span 7;background:var(--void);color:var(--bone)}
+.unit:nth-child(7) .unit__n{color:var(--orange)}
+.unit:nth-child(8){grid-column:8 / span 5}
+@media (max-width:1080px){
+  .unit:nth-child(1),.unit:nth-child(5),.unit:nth-child(7){grid-column:1 / span 6}
+  .unit:nth-child(2),.unit:nth-child(6),.unit:nth-child(8){grid-column:7 / span 6}
+  .unit:nth-child(3),.unit:nth-child(4){grid-column:span 6}
+}
+@media (max-width:680px){
+  .eight{grid-template-columns:minmax(0,1fr)}
+  .unit:nth-child(n){grid-column:1/-1}
+}
+
+/* ═══ TEXT — offset column with a number behind it ═══ */
+.text{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
+.text__ghost{
+  grid-column:1 / span 6;grid-row:1;
+  font-family:var(--disp);font-size:clamp(6rem,20vw,20rem);line-height:.7;
+  color:var(--bone-2);letter-spacing:-0.06em;
+  align-self:start;pointer-events:none;user-select:none;
+}
+.slab--dark .text__ghost{color:#1c1c1c}
+.text__body{grid-column:4 / span 7;grid-row:1;position:relative;z-index:2;padding-top:calc(var(--u)*6)}
+.text__body p{font-size:var(--t-md);line-height:1.52;max-width:var(--measure);margin-bottom:1.1em}
+.text__body p:last-child{margin-bottom:0}
+.text__body p strong{background:var(--orange);color:var(--void);padding-inline:.15em;font-weight:700}
+.text__body .lead{font-family:var(--disp);font-size:var(--t-lg);line-height:.98;text-transform:uppercase;letter-spacing:-0.02em;max-width:16ch;margin-bottom:calc(var(--u)*3)}
+@media (max-width:900px){
+  .text__ghost{grid-column:1/-1;font-size:clamp(4rem,22vw,9rem)}
+  .text__body{grid-column:1/-1;padding-top:calc(var(--u)*2)}
+}
+
+/* ═══ NUMBERS + TABLE ═══ */
+.counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:var(--line);border-right:0;margin-bottom:calc(var(--u)*5)}
+.counters div{border-right:var(--bar) solid var(--void);padding:calc(var(--u)*2.5) calc(var(--u)*2)}
+.counters b{display:block;font-family:var(--disp);font-size:clamp(2rem,4.4vw,3.4rem);line-height:.82;letter-spacing:-0.04em}
+.counters span{display:block;margin-top:calc(var(--u)*1.5);font:400 var(--t-micro)/1.3 var(--mono);text-transform:uppercase;letter-spacing:var(--track-caps);opacity:.6}
+.counters div:nth-child(3){background:var(--orange)}
+
+.tbl{overflow-x:auto;border:var(--line);-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:var(--t-sm)}
+caption{text-align:left;padding:calc(var(--u)*2);font:400 var(--t-micro)/1 var(--mono);text-transform:uppercase;letter-spacing:var(--track-caps);border-bottom:var(--bar-thin) solid var(--void);background:var(--bone-2)}
+th,td{padding:calc(var(--u)*1.5) calc(var(--u)*2);text-align:left;border-bottom:var(--bar-thin) solid var(--void);vertical-align:top}
+thead th{background:var(--void);color:var(--bone);font:700 var(--t-xs)/1.2 var(--sans);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+tbody th{font-weight:700;white-space:nowrap;border-right:var(--bar-thin) solid var(--void)}
+tbody tr:hover td,tbody tr:hover th{background:var(--orange)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+td .x{font-family:var(--mono);opacity:.45}
+td .v{font-weight:700}
+
+/* ═══ QUOTES — difference blend ═══ */
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--gap)}
+.quote{border:var(--bar) solid var(--bone);padding:calc(var(--u)*3);display:flex;flex-direction:column;gap:calc(var(--u)*3);position:relative;isolation:isolate}
+.quote::before{
+  content:"";position:absolute;inset:0;background:var(--orange);
+  transform:scaleY(0);transform-origin:bottom;z-index:-1;
+}
+.quote:hover::before,.quote:focus-within::before{transform:scaleY(1)}
+.quote:hover,.quote:focus-within{color:var(--void);border-color:var(--orange)}
+.quote blockquote{font-size:var(--t-md);line-height:1.35;font-weight:500;text-wrap:pretty}
+.quote figcaption{margin-top:auto;border-top:var(--bar-thin) solid currentColor;padding-top:calc(var(--u)*1.5);font-size:var(--t-sm)}
+.quote figcaption b{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.quote figcaption span{font-family:var(--mono);font-size:var(--t-xs);opacity:.7}
+
+/* ═══ TIERS ═══ */
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:var(--gap);align-items:start}
+.tier{border:var(--line);background:var(--bone);padding:calc(var(--u)*3);display:flex;flex-direction:column;box-shadow:var(--drop)}
+.tier--pick{background:var(--orange);box-shadow:var(--drop);margin-top:calc(var(--u)*-3);padding-block:calc(var(--u)*4)}
+.tier h3{font-family:var(--disp);font-size:var(--t-lg);line-height:.9;text-transform:uppercase;letter-spacing:-0.02em}
+.tier .rate{margin-top:calc(var(--u)*2);font-family:var(--disp);font-size:clamp(2.4rem,5vw,3.6rem);line-height:.8;letter-spacing:-0.04em}
+.tier .rate small{font:400 var(--t-micro)/1 var(--mono);letter-spacing:var(--track-caps);display:block;margin-top:calc(var(--u)*1);opacity:.6}
+.tier .who{margin-top:calc(var(--u)*2);font-size:var(--t-sm);line-height:1.45;min-height:4.4em}
+.tier ul{margin-block:calc(var(--u)*3);border-top:var(--bar-thin) solid var(--void)}
+.tier li{border-bottom:var(--bar-thin) solid var(--void);padding-block:calc(var(--u)*1.25);font-size:var(--t-sm);display:flex;gap:.7em;font-weight:500}
+.tier li::before{content:"■";font-size:.6em;line-height:2.2}
+.tier li[data-x]{opacity:.45}
+.tier li[data-x]::before{content:"□"}
+.tier .hit{margin-top:auto;justify-content:center}
+
+/* ═══ FAQ ═══ */
+.faq{border-top:var(--line)}
+.faq details{border-bottom:var(--line)}
+.faq summary{
+  list-style:none;cursor:pointer;
+  display:grid;grid-template-columns:3rem minmax(0,1fr) 2.5rem;gap:var(--gap);align-items:center;
+  padding-block:calc(var(--u)*2.5);
+  font-family:var(--disp);font-size:var(--t-lg);line-height:.98;text-transform:uppercase;letter-spacing:-0.02em;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:counter(fq,decimal-leading-zero);counter-increment:fq;font:400 var(--t-micro)/1 var(--mono);letter-spacing:var(--track-caps);color:var(--orange)}
+.faq{counter-reset:fq}
+.faq summary::after{content:"+";justify-self:end;font-family:var(--sans);font-weight:300;font-size:1.6rem;line-height:.7}
+.faq details[open] summary::after{content:"–"}
+.faq summary:hover{background:var(--orange)}
+.faq details[open] summary{background:var(--void);color:var(--bone)}
+.faq details[open] summary::before{color:var(--orange)}
+.faq .a{padding:calc(var(--u)*2) var(--gap) calc(var(--u)*4) calc(3rem + var(--gap));max-width:60em}
+.faq .a p{font-size:var(--t-sm);line-height:1.6}
+.faq .a p + p{margin-top:.9em}
+@media (max-width:560px){
+  .faq summary{grid-template-columns:2rem minmax(0,1fr) 1.8rem}
+  .faq .a{padding-left:calc(2rem + var(--gap));padding-right:0}
+}
+
+/* ═══ CTA ═══ */
+.cta h2{font-family:var(--disp);font-size:var(--t-mega);line-height:var(--lh-mega);text-transform:uppercase;letter-spacing:-0.045em;max-width:13ch;text-wrap:balance}
+.cta p{margin-top:calc(var(--u)*3);max-width:var(--measure);font-size:var(--t-md);font-weight:500;line-height:1.42}
+.cta code{font-family:var(--mono);font-size:.85em;background:var(--void);color:var(--orange);padding:.1em .35em}
+
+/* ═══ FOOTER ═══ */
+.foot{background:var(--void);color:var(--bone);padding-block:var(--slab) calc(var(--u)*4)}
+.foot :focus-visible{outline-color:var(--orange)}
+.foot__cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:calc(var(--u)*5) var(--gap);margin-bottom:calc(var(--u)*7)}
+.foot h4{font:400 var(--t-micro)/1 var(--mono);text-transform:uppercase;letter-spacing:var(--track-caps);color:var(--orange);border-bottom:var(--bar-thin) solid #ece8df3d;padding-bottom:calc(var(--u)*1.5);margin-bottom:calc(var(--u)*1.5)}
+.foot li a{display:block;padding-block:calc(var(--u)*.6);font-size:var(--t-sm);font-weight:500;color:#ece8dfcc}
+.foot li a:hover,.foot li a:focus-visible{color:var(--orange)}
+.foot__mark{font-family:var(--disp);font-size:var(--t-mega);line-height:.72;text-transform:uppercase;letter-spacing:-0.05em;border-bottom:var(--bar) solid var(--bone);padding-bottom:calc(var(--u)*1);margin-bottom:calc(var(--u)*3)}
+.foot__mark span{color:var(--orange)}
+.foot__base{display:flex;flex-wrap:wrap;gap:var(--u) calc(var(--u)*4);justify-content:space-between;font:400 var(--t-micro)/1.6 var(--mono);text-transform:uppercase;letter-spacing:var(--track-caps);color:#ece8df80}
+.foot__base p{max-width:60ch}
+
+.skip{position:absolute;left:var(--edge);top:-100px;z-index:200;background:var(--orange);color:var(--void);padding:calc(var(--u)*1.5) calc(var(--u)*2.5);font:700 var(--t-xs)/1 var(--sans);text-transform:uppercase;letter-spacing:.08em;border:var(--line)}
+.skip:focus{top:calc(var(--u)*1)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">SKIP TO CONTENT</a>
+
+<div class="shell top">
+  <div class="top__bar">
+    <p class="mono">Halden AS — Oslo &amp; Lisbon — Est. 2019</p>
+    <p class="mono">Record-keeping instruments — 8 units</p>
+  </div>
+  <a class="wordmark" href="#top" aria-label="Halden — home">HAL<span>D</span>EN</a>
+  <nav class="jump" aria-label="Sections">
+    <a href="#claims"><b>01</b>Claims</a>
+    <a href="#units"><b>02</b>The Eight</a>
+    <a href="#text"><b>03</b>The Argument</a>
+    <a href="#numbers"><b>04</b>Numbers</a>
+    <a href="#quotes"><b>05</b>On Record</a>
+    <a href="#tiers"><b>06</b>Tiers</a>
+    <a href="#faq"><b>07</b>Questions</a>
+  </nav>
+</div>
+
+<div class="strip" aria-hidden="true">
+  <div class="strip__track">
+    <span>Append never overwrite</span><span>Zero records lost since 2019</span><span>Export on every tier</span><span>No model training, ever</span>
+    <span>Append never overwrite</span><span>Zero records lost since 2019</span><span>Export on every tier</span><span>No model training, ever</span>
+  </div>
+</div>
+
+<main id="main">
+  <div class="shell" id="top">
+
+    <!-- ═══ HERO ═══ -->
+    <section class="hero" aria-labelledby="h-hero">
+      <div class="hero__line">
+        <h1 id="h-hero">The record<br>is the <b>product.</b><br><em>Everything else</em><br>is scaffolding.</h1>
+      </div>
+      <div class="hero__say">
+        <p>Halden is an append-only record system. Nothing in it gets overwritten. Corrections are entries. Deletions are certified. Three years from now, when somebody asks who decided what and under whose authority, you will have an answer instead of an archaeology project.</p>
+        <div class="acts">
+          <a class="hit hit--inv" href="#tiers">Start 60-day trial</a>
+          <a class="hit" href="#numbers">See the numbers</a>
+        </div>
+      </div>
+      <aside class="hero__stamp" aria-label="Facts">
+        <p class="mono" style="margin-bottom:calc(var(--u)*2);color:var(--void-60)">Certified facts</p>
+        <dl>
+          <dt>Founded</dt><dd>2019</dd>
+          <dt>People</dt><dd>11</dd>
+          <dt>Organisations</dt><dd>4,180</dd>
+          <dt>Countries</dt><dd>41</dd>
+          <dt>Uptime, 36 mo</dt><dd>99.98%</dd>
+          <dt>Records lost</dt><dd>0</dd>
+          <dt>Outside capital</dt><dd>None</dd>
+        </dl>
+      </aside>
+    </section>
+  </div>
+
+  <!-- ═══ CLAIMS ═══ -->
+  <section class="slab" id="claims" aria-labelledby="h-claims">
+    <div class="shell">
+      <div class="slab__hd">
+        <h2 id="h-claims">Three claims.<br><em>We will defend all three.</em></h2>
+        <p class="mono">01 / Position</p>
+      </div>
+      <div class="claims">
+        <article class="claim">
+          <span class="mono">Claim 01</span>
+          <b>Append.<br>Never overwrite.</b>
+          <p>Every write is an entry with an actor, a timestamp, an authority, and the state that came before it. Corrections are entries too, and they carry their reason. Nothing edits history. It only ever extends.</p>
+        </article>
+        <article class="claim">
+          <span class="mono">Claim 02</span>
+          <b>Legible without us.</b>
+          <p>Full export on every tier, written nightly to a place you own. Markdown, CSV, PDF/A, original attachments, signed manifest. If we disappear, your record does not. The spec is CC-BY with an independent reader.</p>
+        </article>
+        <article class="claim">
+          <span class="mono">Claim 03</span>
+          <b>No opinions.</b>
+          <p>No recommendation engine. No activity graph. No notification that exists to be counted. We have refused, four times in writing, to add predictive scoring on people. That is not a roadmap item. It is a wall.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ THE EIGHT ═══ -->
+  <section class="slab" id="units" aria-labelledby="h-units">
+    <div class="shell">
+      <div class="slab__hd">
+        <h2 id="h-units">Eight units.<br>One <em>ledger.</em></h2>
+        <p class="mono">02 / Collection</p>
+      </div>
+      <div class="eight">
+        <article class="unit"><span class="unit__n">01</span><h3>Ledger</h3><p>The append-only spine. Actor, authority, timestamp, prior state — every one of them retrievable at any point in the past, not just the latest.</p><span class="mono">Core · 2019</span></article>
+        <article class="unit"><span class="unit__n">02</span><h3>Atlas</h3><p>One map of everything you hold. Assets, contracts, rooms, people, obligations, and every relation between them.</p><span class="mono">Core · 2019</span></article>
+        <article class="unit"><span class="unit__n">03</span><h3>Signal</h3><p>Thresholds that speak up before a thing breaks. Expiry. Drift. Silence where there should be activity.</p><span class="mono">Standard · 2020</span></article>
+        <article class="unit"><span class="unit__n">04</span><h3>Draft</h3><p>Writing that knows where it lives. Inherits retention, permission and citation from whatever it attaches to.</p><span class="mono">Standard · 2021</span></article>
+        <article class="unit"><span class="unit__n">05</span><h3>Vault</h3><p>Retention schedules, legal holds, lawful deletion. A certificate for every destruction, and an entry proving the destruction happened.</p><span class="mono">Standard · 2021</span></article>
+        <article class="unit"><span class="unit__n">06</span><h3>Relay</h3><p>The parts that talk to everything else. Stable HTTP surface, Ed25519-signed webhooks, 41 connectors maintained by hand.</p><span class="mono">Standard · 2022</span></article>
+        <article class="unit"><span class="unit__n">07</span><h3>Cadence</h3><p>Recurring obligations on a schedule instead of in somebody’s head. Reviews, attestations, inspections — each one producing an entry when discharged, and a visible gap when not.</p><span class="mono">Extended · 2023</span></article>
+        <article class="unit"><span class="unit__n">08</span><h3>Prospect</h3><p>Search across the whole corpus, including the parts nobody indexed: attachments, minutes, superseded drafts, correction reasons.</p><span class="mono">Extended · 2024 — New</span></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ARGUMENT ═══ -->
+  <section class="slab slab--dark" id="text" aria-labelledby="h-text">
+    <div class="shell">
+      <div class="slab__hd">
+        <h2 id="h-text">The cost of<br><em>not knowing.</em></h2>
+        <p class="mono">03 / Argument</p>
+      </div>
+      <div class="text">
+        <span class="text__ghost" aria-hidden="true">11</span>
+        <div class="text__body">
+          <p class="lead">Eleven weeks to rebuild what was already known.</p>
+          <p>The expensive failures in an organisation are almost never failures of intent. They are failures of retrieval. Somebody made a reasonable decision on a Tuesday in 2021, wrote it into an email thread, and the thread left the building with them. Three years later that decision still governs how a property is insured and nobody currently employed can say why.</p>
+          <p>We built Halden on one unfashionable premise: <strong>the record is the product</strong>. The interface, the search, the alerting — scaffolding. This has consequences we accept. Halden is slower to fill in than a spreadsheet. It demands an authority on every write. It will not let a field be silently emptied by an integration at 03:14. In exchange it answers questions in the past tense, which nothing else in your stack can do.</p>
+          <p>There is a version of this category that sells certainty. We sell <strong>a defensible account</strong>. The difference is invisible in a demo and decisive in a hearing room. An account that says plainly what it does not know, and shows the exact entry where the gap opened, beats a confident dashboard built on a table nobody has audited since 2022.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ NUMBERS ═══ -->
+  <section class="slab" id="numbers" aria-labelledby="h-num">
+    <div class="shell">
+      <div class="slab__hd">
+        <h2 id="h-num">Measured.<br><em>Not modelled.</em></h2>
+        <p class="mono">04 / Specification</p>
+      </div>
+      <div class="counters">
+        <div><b>4,180</b><span>Organisations</span></div>
+        <div><b>41</b><span>Countries</span></div>
+        <div><b>0</b><span>Records lost, all time</span></div>
+        <div><b>99.98%</b><span>Uptime, 36 months</span></div>
+        <div><b>2.1s</b><span>Median sync</span></div>
+      </div>
+      <div class="tbl">
+        <table>
+          <caption>Capability by tier — 26 July 2026</caption>
+          <thead><tr><th scope="col">Capability</th><th scope="col">Solo</th><th scope="col">Studio</th><th scope="col">Institution</th><th scope="col">Note</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Retention</th><td>3 years</td><td>10 years</td><td class="v">Indefinite</td><td>Floor, not ceiling</td></tr>
+            <tr><th scope="row">Point-in-time restore</th><td>Daily</td><td>Hourly</td><td class="v">Per entry</td><td>Restores are entries</td></tr>
+            <tr><th scope="row">Records</th><td>25,000</td><td>2,000,000</td><td class="v">Unmetered</td><td>Attachments free</td></tr>
+            <tr><th scope="row">Storage</th><td>10 GB</td><td>2 TB</td><td>By contract</td><td>€0.019/GB beyond</td></tr>
+            <tr><th scope="row">Residency</th><td>EU</td><td>EU · UK · CA</td><td>Nominated</td><td>Incl. on-premises</td></tr>
+            <tr><th scope="row">SSO</th><td class="x">None</td><td class="v">SAML · OIDC</td><td class="v">+ SCIM · LDAP</td><td>Never an add-on</td></tr>
+            <tr><th scope="row">Legal hold</th><td class="x">None</td><td class="v">Yes</td><td class="v">Delegable</td><td>Via Vault</td></tr>
+            <tr><th scope="row">API rate</th><td>60/min</td><td>1,200/min</td><td>Negotiated</td><td>Burst 4× / 30 s</td></tr>
+            <tr><th scope="row">Support</th><td>2 days</td><td>4 hours</td><td class="v">1 hour, 24/7</td><td>Engineers answer</td></tr>
+            <tr><th scope="row">SLA</th><td class="x">None</td><td>99.9%</td><td>99.95%</td><td>Measured 99.98%</td></tr>
+            <tr><th scope="row">Export</th><td>CSV · MD</td><td>+ JSON · PDF/A</td><td>+ SIP (E-ARK)</td><td>Signed on all tiers</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ QUOTES ═══ -->
+  <section class="slab slab--dark" id="quotes" aria-labelledby="h-q">
+    <div class="shell">
+      <div class="slab__hd">
+        <h2 id="h-q">On the <em>record.</em></h2>
+        <p class="mono">05 / Testimony</p>
+      </div>
+      <div class="quotes">
+        <figure class="quote">
+          <blockquote>An auditor asked for the decision trail on a 2020 procurement. It used to be a fortnight of archaeology. It took forty minutes, and eleven of those were spent finding the auditor a chair.</blockquote>
+          <figcaption><b>Marit Løvaas</b><span>Head of Records / Nordvest Kommune</span></figcaption>
+        </figure>
+        <figure class="quote">
+          <blockquote>Eleven kitchens. This is the only system where the allergen sheet, the supplier contract and the fridge log are demonstrably the same document at different ages.</blockquote>
+          <figcaption><b>Idris Bello</b><span>Operations Lead / Fennel &amp; Char</span></figcaption>
+        </figure>
+        <figure class="quote">
+          <blockquote>Provenance is our entire profession. First vendor that understood a correction is not an erasure, and shipped it that way without being argued into it.</blockquote>
+          <figcaption><b>Dr Priya Raman</b><span>Collections Manager / Ashgrove Museum</span></figcaption>
+        </figure>
+        <figure class="quote">
+          <blockquote>Slower to fill in than the spreadsheet it replaced. That is the entire point. Took me a year to stop resenting it.</blockquote>
+          <figcaption><b>Tomasz Wierzbicki</b><span>Facilities Director / Ravensworth Estates</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TIERS ═══ -->
+  <section class="slab" id="tiers" aria-labelledby="h-tiers">
+    <div class="shell">
+      <div class="slab__hd">
+        <h2 id="h-tiers">Three tiers.<br><em>No surprises.</em></h2>
+        <p class="mono">06 / Pricing — EUR, annual, ex. VAT</p>
+      </div>
+      <div class="tiers">
+        <article class="tier">
+          <h3>Solo</h3>
+          <p class="rate">€19<small>Per month</small></p>
+          <p class="who">One keeper of the record. Consultants, sole practitioners, anyone maintaining an archive out of stubbornness.</p>
+          <ul><li>Ledger + Atlas</li><li>25,000 records</li><li>3-year retention</li><li>Full export</li><li data-x>No SSO</li><li data-x>No legal hold</li></ul>
+          <a class="hit" href="#cta">Take it</a>
+        </article>
+        <article class="tier tier--pick">
+          <h3>Studio</h3>
+          <p class="rate">€58<small>Per seat, per month — most taken</small></p>
+          <p class="who">Three to two hundred people, where more than one is accountable for the same set of facts.</p>
+          <ul><li>All eight units</li><li>2,000,000 records</li><li>10-year retention</li><li>SAML + OIDC</li><li>Legal hold</li><li>4-hour support</li></ul>
+          <a class="hit hit--inv" href="#cta">Take it</a>
+        </article>
+        <article class="tier">
+          <h3>Institution</h3>
+          <p class="rate">Contract<small>Talk to an engineer</small></p>
+          <p class="who">Public bodies and regulated trades whose retention obligation outlives their software budget.</p>
+          <ul><li>Indefinite retention</li><li>Nominated residency</li><li>On-premises image</li><li>SCIM + LDAP</li><li>Attestable audit stream</li><li>1-hour support, 24/7</li></ul>
+          <a class="hit" href="#cta">Enquire</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FAQ ═══ -->
+  <section class="slab" id="faq" aria-labelledby="h-faq">
+    <div class="shell">
+      <div class="slab__hd">
+        <h2 id="h-faq">Questions,<br><em>answered flat.</em></h2>
+        <p class="mono">07 / Six of them</p>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>What happens to our record if you go under?</summary>
+          <div class="a"><p>A signed, complete export is written nightly to a destination you control — S3-compatible bucket, SFTP endpoint, or a physical disk we post quarterly. It is not a database dump. It is a self-describing directory of Markdown, CSV, PDF/A and original attachments with a manifest.</p><p>Format spec is CC-BY with an independent open-source reader. Our continuity fund covers eighteen months of hosting past a wind-up — deliberately longer than any contract we sign.</p></div>
+        </details>
+        <details>
+          <summary>Can we correct a mistake?</summary>
+          <div class="a"><p>Yes, and the correction is itself an entry: who, when, why, and what it said before. The prior value stays legible. Append-only is not write-once. Append-only is the one professionals actually want.</p></div>
+        </details>
+        <details>
+          <summary>Do you train models on our records?</summary>
+          <div class="a"><p>No. The contract says no in a paragraph our lawyer calls unusually short. Prospect builds its index inside your own tenancy and nothing leaves it. No aggregate model, no anonymised corpus, no opt-out toggle — because there is nothing to opt out of.</p></div>
+        </details>
+        <details>
+          <summary>How long is implementation?</summary>
+          <div class="a"><p>One practitioner: an afternoon. Twenty people: three to five weeks, of which about four days are software and the rest is your organisation finally deciding what its retention rules are.</p><p>We do not sell implementation services. Partly principle, partly because selling them would make the last sentence a lie.</p></div>
+        </details>
+        <details>
+          <summary>Is there an on-premises build?</summary>
+          <div class="a"><p>Yes, on Institution. One OCI image plus PostgreSQL 16, runs air-gapped, updates by image replacement. Supported four years from release, which is longer than most procurement cycles.</p></div>
+        </details>
+        <details>
+          <summary>Why no free tier?</summary>
+          <div class="a"><p>Because a record you did not pay for is a record you will never migrate off, and we would rather you left than stayed by inertia. Sixty-day trial, full Studio capability, no card. If it is not obviously worth €58 by day sixty, it will not become so by day four hundred.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CTA ═══ -->
+  <section class="slab slab--o cta" id="cta" aria-labelledby="h-cta">
+    <div class="shell">
+      <h2 id="h-cta">Sixty days. No card. No call.</h2>
+      <p>Bring one messy corner. The contracts folder. The asset list. The thing in the shared drive called <code>FINAL_v7_USE_THIS</code>. If Halden hasn’t made it defensible by day sixty, close the tab — we keep nothing and we will not write to you about it.</p>
+      <div class="acts">
+        <a class="hit hit--inv" href="#top">Begin</a>
+        <a class="hit" href="#faq">Talk to an engineer</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="shell">
+    <p class="foot__mark">HAL<span>D</span>EN</p>
+    <div class="foot__cols">
+      <div><h4>Units</h4><ul><li><a href="#units">Ledger</a></li><li><a href="#units">Atlas</a></li><li><a href="#units">Signal</a></li><li><a href="#units">Draft</a></li><li><a href="#units">Vault</a></li><li><a href="#units">Relay</a></li><li><a href="#units">Cadence</a></li><li><a href="#units">Prospect</a></li></ul></div>
+      <div><h4>Docs</h4><ul><li><a href="#numbers">Specification</a></li><li><a href="#numbers">HTTP surface</a></li><li><a href="#numbers">Export format</a></li><li><a href="#numbers">Webhook signing</a></li><li><a href="#numbers">Retention</a></li><li><a href="#numbers">Changelog</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#text">Doctrine</a></li><li><a href="#text">Who works here</a></li><li><a href="#text">Funding</a></li><li><a href="#text">Hiring</a></li><li><a href="#quotes">Customers</a></li><li><a href="#text">Writing</a></li></ul></div>
+      <div><h4>Trust</h4><ul><li><a href="#faq">Uptime record</a></li><li><a href="#faq">Incidents</a></li><li><a href="#faq">Sub-processors</a></li><li><a href="#faq">Pen tests</a></li><li><a href="#faq">Continuity fund</a></li><li><a href="#faq">Residency</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="#faq">Terms</a></li><li><a href="#faq">Privacy</a></li><li><a href="#faq">DPA</a></li><li><a href="#faq">Accessibility</a></li><li><a href="#faq">Cookies</a></li><li><a href="#faq">Imprint</a></li></ul></div>
+    </div>
+    <div class="foot__base">
+      <p>Halden AS · Storgata 12, 0155 Oslo · Org 923 118 774 · No third-party requests · No analytics · No cookies</p>
+      <p>© 2019–2026</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  /* The marquee is CSS. This only halts it when the tab is hidden and
+     when the user has asked for less motion, so it never burns a frame
+     it does not have to. Everything on the page works without this. */
+  var track = document.querySelector('.strip__track');
+  if(!track) return;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  function apply(){
+    var off = document.hidden || (still && still.matches);
+    track.style.animationPlayState = off ? 'paused' : 'running';
+  }
+  document.addEventListener('visibilitychange', apply);
+  if(still && still.addEventListener) still.addEventListener('change', apply);
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Library — Ten Website Languages</title>
+<meta name="description" content="Ten distinct website design languages, all built on the same fictional subject and the same eleven content sections.">
+<style>
+/* ───────────────────────────────────────────────────────────────
+   The index is deliberately quiet. It is a contact sheet, not a
+   design. Nothing here should compete with the work it frames.
+   ─────────────────────────────────────────────────────────────── */
+:root{
+  --bg:      #ffffff;
+  --bg-2:    #f6f6f5;
+  --bg-3:    #ededec;
+  --fg:      #16171a;
+  --fg-70:   #16171ab3;
+  --fg-45:   #16171a73;
+  --fg-16:   #16171a29;
+  --line:    #dcdcda;
+  --mark:    #b07d20;
+  --focus:   #2b6cb0;
+
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+
+  --u: 8px;
+  --edge: clamp(16px, 3.4vw, 56px);
+  --gap: clamp(16px, 2vw, 28px);
+  --radius: 4px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#131416; --bg-2:#191b1e; --bg-3:#212428;
+    --fg:#e9eaec; --fg-70:#e9eaecb3; --fg-45:#e9eaec73; --fg-16:#e9eaec29;
+    --line:#2c2f34; --mark:#d8ac57; --focus:#7fb3e8;
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font:15px/1.55 var(--sans);
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p,ul,ol,figure{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+
+.wrap{max-width:1400px;margin-inline:auto;padding-inline:var(--edge)}
+.mono{font:12px/1.5 var(--mono);letter-spacing:.04em}
+.muted{color:var(--fg-45)}
+
+/* ── header ── */
+.top{border-bottom:1px solid var(--line);padding-block:calc(var(--u)*5) calc(var(--u)*4)}
+.top h1{font-size:clamp(1.5rem,1rem + 1.8vw,2.1rem);font-weight:600;letter-spacing:-0.02em}
+.top p{margin-top:calc(var(--u)*1.5);max-width:70ch;color:var(--fg-70)}
+.top__meta{
+  display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.5) calc(var(--u)*4);
+  margin-top:calc(var(--u)*3);align-items:center;
+}
+.top__meta .mono{color:var(--fg-45);text-transform:uppercase}
+
+.switch{
+  display:inline-flex;align-items:center;gap:calc(var(--u)*1);
+  border:1px solid var(--line);border-radius:999px;padding:6px 12px;
+  font-size:13px;background:var(--bg-2);cursor:pointer;
+}
+.switch input{accent-color:var(--focus);margin:0}
+.ghost{
+  border:1px solid var(--line);border-radius:999px;padding:6px 14px;
+  font-size:13px;background:none;cursor:pointer;color:var(--fg-70);
+}
+.ghost:hover{background:var(--bg-2);color:var(--fg)}
+
+/* ── grid ── */
+.sheet{display:grid;gap:var(--gap);padding-block:calc(var(--u)*5) calc(var(--u)*10);grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+
+.entry{
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--bg);overflow:hidden;display:flex;flex-direction:column;
+}
+.entry:focus-within{border-color:var(--focus)}
+
+/* the preview: a real page, scaled down and made inert */
+.frame{
+  position:relative;display:block;
+  aspect-ratio:16/10;background:var(--bg-3);
+  border-bottom:1px solid var(--line);
+  overflow:hidden;
+}
+.frame iframe{
+  position:absolute;top:0;left:0;
+  width:1440px;height:900px;border:0;
+  transform:scale(var(--k,.29));transform-origin:0 0;
+  pointer-events:none;
+}
+.frame__veil{
+  position:absolute;inset:0;
+  display:flex;align-items:flex-end;justify-content:flex-end;
+  padding:10px;opacity:0;transition:opacity 140ms ease;
+  background:linear-gradient(to top,#00000059,transparent 42%);
+  text-decoration:none;
+}
+.frame:hover .frame__veil,.frame__veil:focus-visible{opacity:1}
+.frame__veil span{
+  background:#fff;color:#111;border-radius:999px;padding:5px 12px;
+  font-size:12px;font-weight:600;
+}
+.frame__off{
+  position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;
+}
+.frame__off .mono{color:var(--fg-45)}
+body[data-preview="off"] .frame iframe{display:none}
+body[data-preview="on"] .frame__off{display:none}
+
+/* ── card body ── */
+.body{padding:calc(var(--u)*2.5);display:flex;flex-direction:column;gap:calc(var(--u)*2);flex:1}
+.head{display:flex;align-items:baseline;gap:calc(var(--u)*1.5)}
+.head .no{font:600 12px/1.4 var(--mono);color:var(--fg-45);flex:0 0 auto}
+.head h2{font-size:17px;font-weight:600;letter-spacing:-0.012em}
+.head h2 a{text-decoration:none}
+.head h2 a:hover{text-decoration:underline;text-underline-offset:3px}
+.thesis{color:var(--fg-70);font-size:14px;max-width:56ch}
+
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{
+  border:1px solid var(--line);border-radius:3px;
+  padding:2px 7px;font:11px/1.5 var(--mono);color:var(--fg-45);
+  white-space:nowrap;
+}
+.chip b{font-weight:400;color:var(--fg-70)}
+
+.tech{
+  border-top:1px solid var(--line);padding-top:calc(var(--u)*1.5);
+  font-size:13px;color:var(--fg-70);
+}
+.tech b{color:var(--fg);font-weight:600}
+
+/* ── the reviewer's slot ── */
+.react{
+  margin-top:auto;border-top:1px solid var(--line);
+  padding-top:calc(var(--u)*2);display:grid;gap:calc(var(--u)*1.5);
+}
+.stars{display:flex;align-items:center;gap:calc(var(--u)*1.5);flex-wrap:wrap}
+.stars > span{font:11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--fg-45)}
+.rating{display:flex;gap:2px;border:0;padding:0;margin:0}
+.rating legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rating label{
+  position:relative;display:grid;place-items:center;
+  width:26px;height:26px;cursor:pointer;border-radius:3px;color:var(--fg-16);
+}
+.rating input{
+  position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;
+}
+.rating svg{width:17px;height:17px;fill:currentColor;pointer-events:none}
+.rating label:hover{color:var(--mark)}
+.rating input:focus-visible + svg{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+.rating[data-score="1"] label:nth-child(1),
+.rating[data-score="2"] label:nth-child(-n+2),
+.rating[data-score="3"] label:nth-child(-n+3),
+.rating[data-score="4"] label:nth-child(-n+4),
+.rating[data-score="5"] label:nth-child(-n+5){color:var(--mark)}
+.clear{
+  background:none;border:0;padding:0 4px;cursor:pointer;
+  font:11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--fg-45);
+}
+.clear:hover{color:var(--fg);text-decoration:underline}
+.note{
+  width:100%;min-height:2.6em;resize:vertical;
+  border:1px solid var(--line);border-radius:3px;background:var(--bg-2);
+  padding:8px 10px;font-size:13px;font-family:inherit;
+}
+.note::placeholder{color:var(--fg-45)}
+.saved{font:11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--fg-45);min-height:1em}
+
+/* ── footer ── */
+.foot{border-top:1px solid var(--line);padding-block:calc(var(--u)*4) calc(var(--u)*8);color:var(--fg-45);font-size:13px}
+.foot p{max-width:78ch;margin-bottom:.7em}
+.foot code{font-family:var(--mono);font-size:12px;background:var(--bg-2);padding:1px 5px;border-radius:3px}
+.foot a{color:var(--fg-70)}
+
+.skip{position:absolute;left:12px;top:-100px;z-index:50;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:3px;text-decoration:none}
+.skip:focus{top:12px}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body data-preview="on">
+
+<a class="skip" href="#sheet">Skip to the designs</a>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Design library — ten website languages</h1>
+    <p>Ten self-contained pages, one fictional subject, the same eleven content sections in each. The only variable between them is the design language. Open one, live in it for a minute, and score it below. Scores and notes stay in this browser.</p>
+    <div class="top__meta">
+      <span class="mono">10 designs · 1 subject · 0 dependencies</span>
+      <label class="switch"><input type="checkbox" id="previews" checked> Live previews</label>
+      <button class="ghost" type="button" id="reset">Clear all scores</button>
+      <span class="mono" id="progress" aria-live="polite"></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="sheet" id="sheet"><!-- entries are written here --></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Every design file is a single HTML document with inline CSS and JS. No build step, no package manager, no CDN, no external fonts or images. All imagery is inline SVG, CSS gradient, or canvas. Each opens correctly from <code>file://</code> with no network.</p>
+    <p>Written notes for each design — thesis, reference points, axis positions, the technique used and where it is likely to date — are in <a href="NOTES.md">NOTES.md</a>. The shared content harness and the distinctiveness rules are in <a href="DESIGN-BRIEF.md">DESIGN-BRIEF.md</a>.</p>
+    <p class="mono">Turn previews off if ten live pages make your fan spin.</p>
+  </div>
+</footer>
+
+<template id="star">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.44 6.19 20.5l1.11-6.47-4.7-4.58 6.5-.95z"/></svg>
+</template>
+
+<script>
+(function(){
+  "use strict";
+
+  var DESIGNS = [
+    {
+      no:'01', slug:'swiss-ledger', file:'designs/01-swiss-ledger.html',
+      name:'Swiss Ledger',
+      thesis:'A website is a printed document that happens to be lit from behind.',
+      chips:['Layout <b>symmetric 12-col</b>','Type <b>flat, grotesque</b>','Colour <b>near-mono + vermilion</b>','Density <b>very dense</b>','Motion <b>none, deliberately</b>','Nav <b>sticky rule bar</b>'],
+      tech:'CSS Grid named areas, sticky table headers, CSS counters, and a CSS-only overlay that reveals the twelve-column grid itself.'
+    },
+    {
+      no:'02', slug:'nocturne-terminal', file:'designs/02-nocturne-terminal.html',
+      name:'Nocturne Terminal',
+      thesis:'The interface should admit that it is a machine, and be better company for it.',
+      chips:['Layout <b>list-dense log</b>','Type <b>mono only</b>','Colour <b>dark-first, phosphor</b>','Density <b>dense</b>','Motion <b>hover + caret</b>','Nav <b>command palette</b>'],
+      tech:'A fuzzy-matching command palette (⌘K) with roving selection and a focus trap, over a CRT composite of scanlines, bloom and feTurbulence grain in mix-blend-mode.'
+    },
+    {
+      no:'03', slug:'atelier-papier', file:'designs/03-atelier-papier.html',
+      name:'Atelier Papier',
+      thesis:'Reading is the primary act. Everything else is an interruption you have to justify.',
+      chips:['Layout <b>editorial multi-column</b>','Type <b>extreme contrast serif</b>','Colour <b>paper-light, oxblood</b>','Density <b>airy, text-rich</b>','Motion <b>entrance-choreographed</b>','Nav <b>full-screen overlay</b>'],
+      tech:'SVG feTurbulence + feDisplacementMap producing torn deckle edges and paper grain, over real CSS multi-column typesetting with break control.'
+    },
+    {
+      no:'04', slug:'rebar', file:'designs/04-rebar.html',
+      name:'Rebar',
+      thesis:'Confidence is a layout decision. Say it once, enormously, and stop apologising.',
+      chips:['Layout <b>broken, overlapping</b>','Type <b>condensed caps as image</b>','Colour <b>high-chroma orange</b>','Density <b>medium</b>','Motion <b>instant, no easing</b>','Nav <b>inline anchors</b>'],
+      tech:'CSS Grid overlap through named areas, plus a mix-blend-mode: difference marquee that inverts itself against the safety-orange band.'
+    },
+    {
+      no:'05', slug:'vitrine', file:'designs/05-vitrine.html',
+      name:'Vitrine',
+      thesis:'Depth is information. Let the reader see which layer a thing belongs to.',
+      chips:['Layout <b>modular bento</b>','Type <b>geometric, wide-tracked</b>','Colour <b>dark-first, jade + brass</b>','Density <b>spacious</b>','Motion <b>continuous ambient</b>','Nav <b>floating dock</b>'],
+      tech:'A hand-projected wireframe lattice on canvas behind layered backdrop-filter glass, with real perspective tilt on pointer and container queries reflowing each tile.'
+    },
+    {
+      no:'06', slug:'horizon-rail', file:'designs/06-horizon-rail.html',
+      name:'Horizon Rail',
+      thesis:'A site is a walk past a wall. You should always know how far along it you are.',
+      chips:['Layout <b>horizontal scroll</b>','Type <b>didone + mono caption</b>','Colour <b>paper-light, deep green</b>','Density <b>spacious</b>','Motion <b>scroll-driven</b>','Nav <b>progress rail</b>'],
+      tech:'Scroll-driven CSS: scroll-timeline-name on the wall, timeline-scope hoisting it to the progress bar, and view(inline) entrances — with a JS fallback and a vertical unroll under 900px.'
+    },
+    {
+      no:'07', slug:'field-manual', file:'designs/07-field-manual.html',
+      name:'Field Manual',
+      thesis:'Trust is earned by showing the mechanism, numbering it, and letting it be cited.',
+      chips:['Layout <b>sidebar-anchored</b>','Type <b>condensed + mono, numbered</b>','Colour <b>drafting white, cyan</b>','Density <b>dense diagrammatic</b>','Motion <b>lines draw once</b>','Nav <b>persistent sidebar TOC</b>'],
+      tech:'A block schematic that inks itself in — true path lengths measured at runtime and released through stroke-dashoffset — plus a certification stamp set on a textPath.'
+    },
+    {
+      no:'08', slug:'riso-bloom', file:'designs/08-riso-bloom.html',
+      name:'Riso Bloom',
+      thesis:'Imprecision is warmth. A page that admits it was printed feels made by someone.',
+      chips:['Layout <b>full-bleed poster panels</b>','Type <b>chunky grotesque + typewriter</b>','Colour <b>fluoro duotone on newsprint</b>','Density <b>medium</b>','Motion <b>ticker + slip on hover</b>','Nav <b>sticky marquee</b>'],
+      tech:'Two-drum misregistration: offset ghost layers per ink in mix-blend-mode: multiply, with CSS dot-screen halftones and a grain filter over the whole stock.'
+    },
+    {
+      no:'09', slug:'cabinet', file:'designs/09-cabinet.html',
+      name:'Cabinet',
+      thesis:'Things should occupy a place you can return to, not a feed that forgets them.',
+      chips:['Layout <b>spatial pan &amp; zoom</b>','Type <b>mono labels + serif plates</b>','Colour <b>limestone, baize, brass</b>','Density <b>spacious, spatial</b>','Motion <b>pointer-driven travel</b>','Nav <b>minimap + case list</b>'],
+      tech:'A 4180×2320 plane moved by three custom properties on one transform, with a live minimap, focus-follows-reader, chamfered clip-path cases, and a list view as the escape hatch.'
+    },
+    {
+      no:'10', slug:'loudhailer', file:'designs/10-loudhailer.html',
+      name:'Loudhailer',
+      thesis:'Say one thing at a time, enormously, and let the reader choose the volume.',
+      chips:['Layout <b>single-column scroll</b>','Type <b>variable axis, extreme scale</b>','Colour <b>off-white + acid</b>','Density <b>spacious</b>','Motion <b>scroll-driven weight</b>','Nav <b>progressive reveal</b>'],
+      tech:'@property-registered weight and width axes animated by view() timelines, a three-position register dial that rewrites the display tokens live, and View Transitions across the change.'
+    }
+  ];
+
+  var KEY = 'design-library-scores-v1';
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ store = {}; }
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){}
+    paintProgress();
+  }
+
+  function paintProgress(){
+    var el = document.getElementById('progress');
+    if(!el) return;
+    var n = 0;
+    DESIGNS.forEach(function(d){ if(store[d.slug] && store[d.slug].score) n++; });
+    el.textContent = n ? (n + ' of 10 scored') : '';
+  }
+
+  var starSVG = document.getElementById('star').innerHTML;
+  var sheet = document.getElementById('sheet');
+
+  DESIGNS.forEach(function(d){
+    var saved = store[d.slug] || {};
+
+    var art = document.createElement('article');
+    art.className = 'entry';
+
+    var chips = d.chips.map(function(c){ return '<span class="chip">' + c + '</span>'; }).join('');
+
+    var stars = '';
+    for (var i = 1; i <= 5; i++){
+      stars += '<label>' +
+        '<input type="radio" name="score-' + d.slug + '" value="' + i + '"' +
+        (String(saved.score) === String(i) ? ' checked' : '') +
+        ' aria-label="' + i + ' out of 5">' + starSVG + '</label>';
+    }
+
+    art.innerHTML =
+      '<div class="frame">' +
+        '<iframe title="Preview of ' + d.name + '" src="' + d.file + '" loading="lazy" tabindex="-1" scrolling="no" aria-hidden="true"></iframe>' +
+        '<span class="frame__off"><span class="mono">Preview off — ' + d.name + '</span></span>' +
+        '<a class="frame__veil" href="' + d.file + '"><span>Open ' + d.name + ' →</span></a>' +
+      '</div>' +
+      '<div class="body">' +
+        '<div class="head"><span class="no">' + d.no + '</span>' +
+          '<h2><a href="' + d.file + '">' + d.name + '</a></h2></div>' +
+        '<p class="thesis">' + d.thesis + '</p>' +
+        '<div class="chips">' + chips + '</div>' +
+        '<p class="tech"><b>Technique.</b> ' + d.tech + '</p>' +
+        '<div class="react">' +
+          '<div class="stars">' +
+            '<span>Reaction</span>' +
+            '<fieldset class="rating" data-slug="' + d.slug + '"' + (saved.score ? ' data-score="' + saved.score + '"' : '') + '>' +
+              '<legend>Score for ' + d.name + '</legend>' + stars +
+            '</fieldset>' +
+            '<button class="clear" type="button" data-clear="' + d.slug + '">Clear</button>' +
+          '</div>' +
+          '<textarea class="note" id="note-' + d.slug + '" data-note="' + d.slug + '" rows="2" placeholder="What did you react to? (kept in this browser only)" aria-label="Notes on ' + d.name + '"></textarea>' +
+          '<span class="saved" data-saved="' + d.slug + '"></span>' +
+        '</div>' +
+      '</div>';
+
+    sheet.appendChild(art);
+
+    var ta = art.querySelector('[data-note]');
+    if (ta && saved.note) ta.value = saved.note;
+  });
+
+  /* ── scale each preview so a 1440px page fits its card exactly ── */
+  function scaleFrames(){
+    Array.prototype.forEach.call(document.querySelectorAll('.frame'), function(f){
+      f.style.setProperty('--k', (f.clientWidth / 1440).toFixed(4));
+    });
+  }
+  scaleFrames();
+  if ('ResizeObserver' in window){
+    var ro = new ResizeObserver(scaleFrames);
+    ro.observe(document.getElementById('sheet'));
+  } else {
+    window.addEventListener('resize', scaleFrames, {passive:true});
+  }
+
+  /* ── scoring ── */
+  function flash(slug, text){
+    var el = document.querySelector('[data-saved="' + slug + '"]');
+    if(!el) return;
+    el.textContent = text;
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.textContent = ''; }, 1600);
+  }
+
+  document.addEventListener('change', function(e){
+    var input = e.target;
+    if (input.type === 'radio' && input.name.indexOf('score-') === 0){
+      var slug = input.name.slice(6);
+      store[slug] = store[slug] || {};
+      store[slug].score = Number(input.value);
+      var fs = document.querySelector('.rating[data-slug="' + slug + '"]');
+      if (fs) fs.setAttribute('data-score', input.value);
+      save();
+      flash(slug, 'Saved — ' + input.value + '/5');
+    }
+  });
+
+  var noteTimers = {};
+  document.addEventListener('input', function(e){
+    var slug = e.target.getAttribute && e.target.getAttribute('data-note');
+    if (!slug) return;
+    clearTimeout(noteTimers[slug]);
+    noteTimers[slug] = setTimeout(function(){
+      store[slug] = store[slug] || {};
+      store[slug].note = e.target.value;
+      save();
+      flash(slug, 'Note saved');
+    }, 500);
+  });
+
+  document.addEventListener('click', function(e){
+    var slug = e.target.getAttribute && e.target.getAttribute('data-clear');
+    if (!slug) return;
+    delete store[slug];
+    var fs = document.querySelector('.rating[data-slug="' + slug + '"]');
+    if (fs){
+      fs.removeAttribute('data-score');
+      Array.prototype.forEach.call(fs.querySelectorAll('input'), function(i){ i.checked = false; });
+    }
+    var ta = document.querySelector('[data-note="' + slug + '"]');
+    if (ta) ta.value = '';
+    save();
+    flash(slug, 'Cleared');
+  });
+
+  var reset = document.getElementById('reset');
+  if (reset) reset.addEventListener('click', function(){
+    store = {};
+    Array.prototype.forEach.call(document.querySelectorAll('.rating'), function(fs){
+      fs.removeAttribute('data-score');
+      Array.prototype.forEach.call(fs.querySelectorAll('input'), function(i){ i.checked = false; });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.note'), function(t){ t.value = ''; });
+    save();
+  });
+
+  /* ── previews on/off ── */
+  var pv = document.getElementById('previews');
+  var PVKEY = 'design-library-previews';
+  function applyPreview(on){
+    document.body.setAttribute('data-preview', on ? 'on' : 'off');
+    try { localStorage.setItem(PVKEY, on ? 'on' : 'off'); } catch(e){}
+    if (on) requestAnimationFrame(scaleFrames);
+  }
+  if (pv){
+    var pref = 'on';
+    try { pref = localStorage.getItem(PVKEY) || 'on'; } catch(e){}
+    pv.checked = pref === 'on';
+    applyPreview(pv.checked);
+    pv.addEventListener('change', function(){ applyPreview(pv.checked); });
+  }
+
+  paintProgress();
+})();
+</script>
+</body>
+</html>

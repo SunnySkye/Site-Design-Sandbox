@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halden — Eight Instruments · A Standing Exhibition</title>
+<meta name="description" content="Halden. Eight instruments for keeping a record straight, hung as a standing exhibition in nine rooms.">
+<style>
+/* ═══════════════════════════════════════════════════════════════════
+   HORIZON RAIL — theme tokens
+   ═══════════════════════════════════════════════════════════════════ */
+:root{
+  /* ── colour: gallery wall, one deep green, one warm neutral ── */
+  --wall:      #ecebe5;
+  --wall-2:    #e2e0d7;
+  --wall-3:    #d6d3c7;
+  --ink:       #1b1f1c;
+  --ink-70:    #1b1f1cb3;
+  --ink-45:    #1b1f1c73;
+  --ink-16:    #1b1f1c29;
+  --green:     #1e4234;
+  --green-2:   #2f6b52;
+  --green-08:  #1e42341f;
+
+  /* ── type: high contrast. Didone display, mono caption ── */
+  --disp: Didot, "Bodoni MT", "Playfair Display", "Hoefler Text", Garamond, "Times New Roman", serif;
+  --text: "Iowan Old Style", Palatino, Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --t-cap:  0.6875rem;
+  --t-xs:   0.8125rem;
+  --t-sm:   0.9375rem;
+  --t-base: 1.0625rem;
+  --t-md:   1.25rem;
+  --t-lg:   1.75rem;
+  --t-xl:   clamp(2.2rem, 1.2rem + 3vw, 3.6rem);
+  --t-2xl:  clamp(3rem, 1rem + 7vw, 8rem);
+  --lh:     1.6;
+  --track-cap: 0.24em;
+  --measure: 32em;
+
+  /* ── space: genuinely spacious. The wall is mostly empty. ── */
+  --u: 8px;
+  --room-pad-i: clamp(28px, 6vw, 132px);   /* inline padding inside a room */
+  --room-pad-b: clamp(72px, 9vh, 130px);
+  --gap: clamp(20px, 2.4vw, 44px);
+
+  --hair: 1px solid var(--ink-16);
+  --radius: 0;
+
+  /* ── motion: driven by the scroller, not by a clock ── */
+  --dur: 520ms;
+  --ease: cubic-bezier(.2,.7,.3,1);
+  --rail-h: 58px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--wall);color:var(--ink);
+  font:var(--t-base)/var(--lh) var(--text);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  timeline-scope: --exhibit;
+}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--green-2);outline-offset:4px}
+::selection{background:var(--green);color:var(--wall)}
+
+.cap{
+  font:400 var(--t-cap)/1.5 var(--mono);
+  text-transform:uppercase;letter-spacing:var(--track-cap);color:var(--ink-45);
+}
+.cap em{font-style:normal;color:var(--green-2)}
+.disp{font-family:var(--disp);font-weight:400;letter-spacing:-0.01em}
+
+/* ═══ THE RAIL — one long horizontal wall ═══ */
+.rail{
+  display:flex;align-items:stretch;
+  overflow-x:auto;overflow-y:hidden;
+  height:100vh;height:100dvh;
+  scroll-snap-type:x proximity;
+  scroll-behavior:smooth;
+  scroll-timeline-name:--exhibit;
+  scroll-timeline-axis:inline;
+  scrollbar-width:thin;scrollbar-color:var(--ink-16) transparent;
+  overscroll-behavior-x:contain;
+}
+.rail::-webkit-scrollbar{height:6px}
+.rail::-webkit-scrollbar-thumb{background:var(--ink-16)}
+.rail:focus-visible{outline:2px solid var(--green-2);outline-offset:-4px}
+
+.room{
+  flex:0 0 auto;
+  scroll-snap-align:start;
+  scroll-margin-inline-start:0;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:var(--room-pad-b) var(--room-pad-i) calc(var(--room-pad-b) + var(--rail-h));
+  border-right:var(--hair);
+  overflow-y:auto;
+  position:relative;
+}
+.room > .cap:first-child{margin-bottom:calc(var(--u)*4)}
+.room--wide{width:min(1180px, 92vw)}
+.room--mid{width:min(880px, 92vw)}
+.room--narrow{width:min(620px, 92vw)}
+.room--green{background:var(--green);color:var(--wall)}
+.room--green .cap{color:#ecebe599}
+.room--green .cap em{color:#8fd0b4}
+.room--green :focus-visible{outline-color:#8fd0b4}
+.room--tone{background:var(--wall-2)}
+
+/* room number, engraved on the wall */
+.room__no{
+  position:absolute;top:calc(var(--u)*4);left:var(--room-pad-i);
+  font:400 var(--t-cap)/1 var(--mono);letter-spacing:var(--track-cap);
+  text-transform:uppercase;color:var(--ink-45);
+}
+.room--green .room__no{color:#ecebe580}
+
+/* ═══ ENTRANCE ROOM ═══ */
+.entrance h1{
+  font-family:var(--disp);font-weight:400;
+  font-size:var(--t-2xl);line-height:.94;letter-spacing:-0.028em;
+  max-width:11ch;text-wrap:balance;
+}
+.entrance h1 em{font-style:italic;color:var(--green)}
+.entrance .lede{margin-top:calc(var(--u)*5);max-width:var(--measure);font-size:var(--t-md);color:var(--ink-70);line-height:1.5}
+.entrance .plate{
+  margin-top:calc(var(--u)*6);border-top:1px solid var(--ink);padding-top:calc(var(--u)*2.5);
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:calc(var(--u)*3)
+}
+.entrance .plate div b{display:block;font-family:var(--disp);font-size:var(--t-lg);line-height:1;letter-spacing:-0.02em}
+.entrance .plate div span{display:block;margin-top:calc(var(--u)*1);font:400 var(--t-cap)/1.4 var(--mono);text-transform:uppercase;letter-spacing:var(--track-cap);color:var(--ink-45)}
+
+.walk{
+  display:inline-flex;align-items:center;gap:.8em;
+  border-bottom:1px solid currentColor;padding-bottom:calc(var(--u)*.75);
+  font:400 var(--t-cap)/1 var(--mono);text-transform:uppercase;letter-spacing:var(--track-cap);
+  transition:gap var(--dur) var(--ease),color var(--dur) var(--ease);
+}
+.walk:hover,.walk:focus-visible{gap:1.6em;color:var(--green-2)}
+.room--green .walk:hover,.room--green .walk:focus-visible{color:#8fd0b4}
+.walks{display:flex;flex-wrap:wrap;gap:calc(var(--u)*2) calc(var(--u)*5);margin-top:calc(var(--u)*6)}
+
+/* ═══ STATEMENT ═══ */
+.statement h2{
+  font-family:var(--disp);font-weight:400;font-size:var(--t-xl);line-height:1.06;
+  letter-spacing:-0.022em;max-width:19ch;text-wrap:balance;
+}
+.statement h2 em{font-style:italic}
+.statement .three{display:grid;gap:calc(var(--u)*4);margin-top:calc(var(--u)*6);grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.statement .three section{border-top:1px solid currentColor;padding-top:calc(var(--u)*2)}
+.statement .three h3{font:400 var(--t-cap)/1.4 var(--mono);text-transform:uppercase;letter-spacing:var(--track-cap);margin-bottom:calc(var(--u)*1.5);opacity:.75}
+.statement .three p{font-size:var(--t-sm);line-height:1.6}
+
+/* ═══ PLINTHS (the eight) ═══ */
+.plinths{display:flex;gap:var(--gap);align-items:stretch}
+.plinth{
+  flex:0 0 auto;width:min(268px, 72vw);
+  display:flex;flex-direction:column;gap:calc(var(--u)*2);
+  padding-top:calc(var(--u)*2);border-top:1px solid var(--ink);
+}
+.plinth__fig{
+  height:132px;margin-bottom:calc(var(--u)*1);
+  display:grid;place-items:center;background:var(--wall-2);
+}
+.plinth__fig svg{width:76px;height:76px;color:var(--green)}
+.plinth h3{font-family:var(--disp);font-weight:400;font-size:var(--t-lg);line-height:1;letter-spacing:-0.02em}
+.plinth p{font-size:var(--t-sm);line-height:1.55;color:var(--ink-70)}
+.plinth .cap{margin-top:auto;padding-top:calc(var(--u)*2)}
+
+/* ═══ WALL TEXT (long-form) ═══ */
+.walltext{max-width:none}
+.walltext h2{font-family:var(--disp);font-weight:400;font-size:var(--t-xl);line-height:1.06;letter-spacing:-0.022em;max-width:16ch;margin-bottom:calc(var(--u)*5)}
+.walltext h2 em{font-style:italic;color:var(--green)}
+.walltext__cols{columns:2 22rem;column-gap:calc(var(--gap)*1.4);column-rule:var(--hair)}
+.walltext p{margin-bottom:1.2em;line-height:1.72;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.walltext p:first-of-type::first-letter{
+  float:left;font-family:var(--disp);font-size:3.6em;line-height:.8;
+  padding-right:.06em;margin-top:.05em;color:var(--green);
+}
+.walltext strong{font-weight:400;font-style:italic;color:var(--green)}
+.walltext .sig{margin-top:calc(var(--u)*4);border-top:1px solid var(--ink);padding-top:calc(var(--u)*2)}
+
+/* ═══ SPECIFICATION ═══ */
+.spec h2{font-family:var(--disp);font-weight:400;font-size:var(--t-xl);line-height:1.06;letter-spacing:-0.022em;margin-bottom:calc(var(--u)*4)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:var(--t-sm)}
+caption{text-align:left;padding-bottom:calc(var(--u)*2);font:400 var(--t-cap)/1.4 var(--mono);text-transform:uppercase;letter-spacing:var(--track-cap);color:var(--ink-45)}
+th,td{padding:calc(var(--u)*1.75) calc(var(--u)*3) calc(var(--u)*1.75) 0;text-align:left;vertical-align:top;border-bottom:var(--hair)}
+thead th{font:400 var(--t-cap)/1.4 var(--mono);text-transform:uppercase;letter-spacing:var(--track-cap);color:var(--ink-45);border-bottom:1px solid var(--ink);white-space:nowrap}
+tbody th{font-weight:400;white-space:nowrap;font-family:var(--text)}
+tbody td{color:var(--ink-70)}
+tbody tr:hover th,tbody tr:hover td{background:var(--green-08)}
+td .y{color:var(--green);font-style:italic}
+td .n{color:var(--ink-45)}
+tfoot td{border-bottom:0;padding-top:calc(var(--u)*2.5);font-size:var(--t-xs);color:var(--ink-45);font-style:italic}
+
+/* ═══ VISITORS' BOOK ═══ */
+.book{display:flex;gap:var(--gap);align-items:stretch}
+.entry{
+  flex:0 0 auto;width:min(320px, 76vw);
+  display:flex;flex-direction:column;gap:calc(var(--u)*3);
+  border-top:1px solid currentColor;padding-top:calc(var(--u)*2.5);
+}
+.entry blockquote{font-family:var(--disp);font-weight:400;font-size:var(--t-md);line-height:1.38;letter-spacing:-0.01em;text-wrap:pretty}
+.entry figcaption{margin-top:auto;font-size:var(--t-sm)}
+.entry figcaption b{display:block;font-weight:400;font-style:italic}
+.entry figcaption span{display:block;margin-top:calc(var(--u)*.5);font:400 var(--t-cap)/1.5 var(--mono);text-transform:uppercase;letter-spacing:var(--track-cap);opacity:.7}
+
+/* ═══ ADMISSION ═══ */
+.admission{display:flex;gap:var(--gap);align-items:stretch}
+.ticket{
+  flex:0 0 auto;width:min(300px, 78vw);
+  display:flex;flex-direction:column;
+  border-top:1px solid var(--ink);padding-top:calc(var(--u)*2.5);
+}
+.ticket--best{border-top-width:4px;border-top-color:var(--green)}
+.ticket h3{font-family:var(--disp);font-weight:400;font-size:var(--t-lg);line-height:1;letter-spacing:-0.02em}
+.ticket .rate{margin-top:calc(var(--u)*2.5);font-family:var(--disp);font-size:clamp(2.2rem,4vw,3.2rem);line-height:.9;letter-spacing:-0.03em}
+.ticket .rate small{display:block;margin-top:calc(var(--u)*1.5);font:400 var(--t-cap)/1.4 var(--mono);text-transform:uppercase;letter-spacing:var(--track-cap);color:var(--ink-45)}
+.ticket .who{margin-top:calc(var(--u)*2.5);font-size:var(--t-sm);color:var(--ink-70);min-height:5.2em;line-height:1.55}
+.ticket ul{margin-block:calc(var(--u)*3);display:grid;gap:calc(var(--u)*1.25)}
+.ticket li{font-size:var(--t-sm);display:grid;grid-template-columns:1.4em minmax(0,1fr);color:var(--ink-70)}
+.ticket li::before{content:"—";color:var(--green)}
+.ticket li[data-no]{color:var(--ink-45)}
+.ticket li[data-no]::before{content:"·";color:var(--ink-45)}
+.ticket .walk{margin-top:auto;align-self:flex-start}
+
+/* ═══ QUESTIONS ═══ */
+.questions{columns:2 24rem;column-gap:calc(var(--gap)*1.4)}
+.questions details{break-inside:avoid;-webkit-column-break-inside:avoid;border-bottom:var(--hair);margin-bottom:calc(var(--u)*.5)}
+.questions summary{
+  list-style:none;cursor:pointer;padding-block:calc(var(--u)*2.25);
+  display:grid;grid-template-columns:minmax(0,1fr) 1.4em;gap:calc(var(--u)*2);align-items:baseline;
+  font-family:var(--disp);font-weight:400;font-size:var(--t-md);line-height:1.28;letter-spacing:-0.012em;
+}
+.questions summary::-webkit-details-marker{display:none}
+.questions summary::after{content:"+";justify-self:end;font-family:var(--mono);font-size:var(--t-sm);color:var(--ink-45)}
+.questions details[open] summary::after{content:"–"}
+.questions details[open] summary{color:var(--green)}
+.questions summary:hover{color:var(--green-2)}
+.questions .a{padding-bottom:calc(var(--u)*3)}
+.questions .a p{font-size:var(--t-sm);line-height:1.65;color:var(--ink-70)}
+.questions .a p + p{margin-top:.9em}
+
+/* ═══ CLOSING ═══ */
+.closing h2{font-family:var(--disp);font-weight:400;font-size:clamp(2.4rem,1rem + 5vw,5rem);line-height:.98;letter-spacing:-0.028em;max-width:13ch;text-wrap:balance}
+.closing h2 em{font-style:italic;color:#8fd0b4}
+.closing p{margin-top:calc(var(--u)*4);max-width:var(--measure);font-size:var(--t-md);line-height:1.5;color:#ecebe5cc}
+
+/* ═══ END WALL (footer) ═══ */
+.endwall{width:min(1080px, 94vw)}
+.endwall__cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:calc(var(--u)*5) var(--gap)}
+.endwall h4{font:400 var(--t-cap)/1 var(--mono);text-transform:uppercase;letter-spacing:var(--track-cap);color:var(--green-2);border-bottom:var(--hair);padding-bottom:calc(var(--u)*1.5);margin-bottom:calc(var(--u)*1.5)}
+.endwall li a{display:block;padding-block:calc(var(--u)*.6);font-size:var(--t-sm);color:var(--ink-70)}
+.endwall li a:hover,.endwall li a:focus-visible{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.endwall__base{margin-top:calc(var(--u)*6);border-top:1px solid var(--ink);padding-top:calc(var(--u)*2.5);font-size:var(--t-xs);color:var(--ink-45);display:grid;gap:calc(var(--u)*1);max-width:64ch}
+
+/* ═══ THE PROGRESS RAIL (navigation) ═══ */
+.progress{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;
+  height:var(--rail-h);
+  background:color-mix(in srgb, var(--wall) 92%, transparent);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border-top:1px solid var(--ink-16);
+  display:flex;align-items:center;gap:var(--gap);
+  padding-inline:clamp(14px,3vw,40px);
+}
+@supports not (backdrop-filter: blur(2px)){ .progress{background:var(--wall)} }
+.progress__brand{display:flex;align-items:baseline;gap:.6em;flex:0 0 auto}
+.progress__brand b{font-family:var(--disp);font-weight:400;font-size:var(--t-md);letter-spacing:.01em}
+.progress__brand span{font:400 var(--t-cap)/1 var(--mono);text-transform:uppercase;letter-spacing:var(--track-cap);color:var(--ink-45)}
+@media (max-width:640px){ .progress__brand span{display:none} }
+.progress__nav{display:flex;gap:0;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.progress__nav::-webkit-scrollbar{display:none}
+.progress__nav a{
+  padding:calc(var(--u)*1.5) calc(var(--u)*1.75);white-space:nowrap;
+  font:400 var(--t-cap)/1 var(--mono);text-transform:uppercase;letter-spacing:var(--track-cap);
+  color:var(--ink-45);transition:color var(--dur) var(--ease);
+}
+.progress__nav a:hover,.progress__nav a:focus-visible{color:var(--green)}
+.progress__nav a[aria-current="true"]{color:var(--ink)}
+.progress__bar{
+  position:absolute;left:0;bottom:0;height:2px;width:100%;
+  background:transparent;pointer-events:none;
+}
+.progress__fill{
+  display:block;height:100%;width:100%;background:var(--green);
+  transform-origin:left center;
+  transform:scaleX(var(--p, 0));
+}
+/* Scroll-driven: the fill is animated by the rail's own scroll position.
+   No JS involved where this is supported. */
+@supports (animation-timeline: scroll()) and (timeline-scope: --exhibit){
+  .progress__fill{
+    animation:fill linear both;
+    animation-timeline:--exhibit;
+    transform:scaleX(0);
+  }
+}
+@keyframes fill{ from{transform:scaleX(0)} to{transform:scaleX(1)} }
+
+/* ═══ SCROLL-DRIVEN ENTRANCES ═══ */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion: no-preference){
+    .stage{animation:arrive linear both;animation-timeline:view(inline);animation-range:entry 2% entry 92%}
+  }
+}
+@keyframes arrive{ from{opacity:0;transform:translateX(34px)} to{opacity:1;transform:none} }
+
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-120px;z-index:200;background:var(--green);color:var(--wall);padding:calc(var(--u)*1.5) calc(var(--u)*2.5);font:400 var(--t-cap)/1 var(--mono);text-transform:uppercase;letter-spacing:var(--track-cap)}
+.skip:focus{top:12px}
+
+/* ═══ NARROW: the wall unrolls into an ordinary vertical page ═══ */
+@media (max-width:900px){
+  .rail{
+    display:block;overflow:visible;height:auto;
+    scroll-snap-type:none;
+    scroll-timeline-name:none;
+    padding-bottom:calc(var(--rail-h) + var(--u)*2);
+  }
+  .room{
+    width:auto !important;max-width:none;
+    border-right:0;border-bottom:var(--hair);
+    padding-block:clamp(56px,10vw,88px);
+    overflow-y:visible;
+  }
+  .plinths,.book,.admission{flex-wrap:wrap}
+  .plinth,.entry,.ticket{width:100%;max-width:none}
+  .walltext__cols,.questions{columns:1}
+  html{scroll-behavior:smooth;scroll-padding-top:calc(var(--u)*2)}
+  @supports (animation-timeline: scroll()) and (timeline-scope: --exhibit){
+    .progress__fill{animation-timeline:scroll(root block)}
+  }
+  @supports (animation-timeline: view()){
+    .stage{animation-timeline:view(block);animation-range:entry 0% entry 70%}
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+  .stage{opacity:1 !important;transform:none !important}
+  .progress__fill{transform:scaleX(var(--p, 0)) !important}
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#room-1">Skip to the first room</a>
+
+<div class="rail" id="rail" tabindex="0" role="region" aria-label="Exhibition — scroll sideways, or use the arrow keys">
+
+  <!-- ═══ ROOM 0 · ENTRANCE ═══ -->
+  <section class="room room--mid entrance" id="room-0" aria-labelledby="h-0">
+    <p class="room__no">Halden <em>·</em> Standing exhibition <em>·</em> Nine rooms</p>
+    <div class="stage">
+      <p class="cap">Est. 2019 <em>·</em> Oslo &amp; Lisbon</p>
+      <h1 id="h-0" style="margin-top:calc(var(--u)*3)">Eight instruments for keeping a record <em>straight</em></h1>
+      <p class="lede">This wall runs left to right. Each room holds one part of the argument: what we build, why it is slower than the thing it replaces, what it costs, and what happens to your record if we stop existing.</p>
+      <div class="plate">
+        <div><b>4,180</b><span>Organisations</span></div>
+        <div><b>41</b><span>Countries</span></div>
+        <div><b>99.98%</b><span>Uptime, 36 mo</span></div>
+        <div><b>Nil</b><span>Records lost</span></div>
+      </div>
+      <div class="walks">
+        <a class="walk" href="#room-1">Begin the walk <span aria-hidden="true">→</span></a>
+        <a class="walk" href="#room-6">Skip to admission</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ROOM I · STATEMENT ═══ -->
+  <section class="room room--mid room--green statement" id="room-1" aria-labelledby="h-1">
+    <p class="room__no">Room I <em>·</em> Statement</p>
+    <div class="stage">
+      <h2 id="h-1">Software ought to behave like a good archivist: quiet, literal, and <em>impossible to talk out of the truth.</em></h2>
+      <div class="three">
+        <section><h3>Append, never overwrite</h3><p>Every write is an entry with an actor, a timestamp, an authority and the state that preceded it. Corrections are entries too, and they carry their reason. Nothing edits history; it only extends.</p></section>
+        <section><h3>Legible without us</h3><p>A complete export lands nightly in a place you own — Markdown, CSV, PDF/A, originals, signed manifest. The format is CC-BY and has an independent reader.</p></section>
+        <section><h3>No opinions</h3><p>No recommendation engine, no activity graph, no notification whose only purpose is to be counted. We have declined four times, in writing, to score people.</p></section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ROOM II · THE EIGHT ═══ -->
+  <section class="room room--wide" id="room-2" aria-labelledby="h-2" style="width:auto">
+    <p class="room__no">Room II <em>·</em> The instruments</p>
+    <div class="stage">
+      <h2 id="h-2" class="disp" style="font-size:var(--t-xl);line-height:1.05;margin-bottom:calc(var(--u)*5);max-width:16ch">Eight instruments. One shared record.</h2>
+      <div class="plinths">
+        <article class="plinth">
+          <div class="plinth__fig"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="8" width="40" height="48" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 20h24M20 30h24M20 40h14" stroke="currentColor" stroke-width="1.4"/></svg></div>
+          <h3>Ledger</h3><p>The append-only spine. Actor, authority, timestamp and prior state, retrievable at any point in the past.</p><p class="cap">Core · 2019</p>
+        </article>
+        <article class="plinth">
+          <div class="plinth__fig"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="20" cy="20" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="46" cy="28" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="28" cy="48" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M27 22l12 4M24 26l3 15" stroke="currentColor" stroke-width="1.4"/></svg></div>
+          <h3>Atlas</h3><p>One map of everything held — assets, contracts, rooms, people, obligations — and every relation between them.</p><p class="cap">Core · 2019</p>
+        </article>
+        <article class="plinth">
+          <div class="plinth__fig"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 42l12-18 10 12 8-22 8 28h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+          <h3>Signal</h3><p>Thresholds that speak before a thing breaks: expiry, drift, or silence where activity was expected.</p><p class="cap">Standard · 2020</p>
+        </article>
+        <article class="plinth">
+          <div class="plinth__fig"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 8h22l12 12v36H16z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M38 8v12h12" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></div>
+          <h3>Draft</h3><p>Writing that knows where it lives, inheriting retention, permission and citation from whatever it attaches to.</p><p class="cap">Standard · 2021</p>
+        </article>
+        <article class="plinth">
+          <div class="plinth__fig"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="28" width="36" height="26" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M23 28V19a9 9 0 0118 0v9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
+          <h3>Vault</h3><p>Retention schedules, legal holds and lawful deletion, with a certificate for every destruction.</p><p class="cap">Standard · 2021</p>
+        </article>
+        <article class="plinth">
+          <div class="plinth__fig"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 32h15m18 0h15M32 8v15m0 18v15" stroke="currentColor" stroke-width="1.4"/></svg></div>
+          <h3>Relay</h3><p>The parts that speak to everything else: stable HTTP surface, signed webhooks, forty-one hand-kept connectors.</p><p class="cap">Standard · 2022</p>
+        </article>
+        <article class="plinth">
+          <div class="plinth__fig"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M32 17v16l11 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <h3>Cadence</h3><p>Recurring obligations on a schedule rather than in somebody’s head — each producing an entry when discharged.</p><p class="cap">Extended · 2023</p>
+        </article>
+        <article class="plinth">
+          <div class="plinth__fig"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="28" cy="28" r="17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M41 41l13 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <h3>Prospect</h3><p>Search across the whole corpus, including attachments, minutes, superseded drafts and correction reasons.</p><p class="cap">Extended · 2024 · newest</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ROOM III · WALL TEXT ═══ -->
+  <section class="room room--wide room--tone walltext" id="room-3" aria-labelledby="h-3">
+    <p class="room__no">Room III <em>·</em> Wall text</p>
+    <div class="stage">
+      <h2 id="h-3">On the cost of <em>not knowing</em></h2>
+      <div class="walltext__cols">
+        <p>The expensive failures inside an organisation are almost never failures of intent. They are failures of retrieval. Somebody made a perfectly reasonable decision on a Tuesday in 2021, wrote it into an email thread, and the thread left the building when they did. Three years later that decision still governs how a listed property is insured, and nobody currently drawing a salary can say why. The cost is not the mistake. The cost is the eleven weeks spent reconstructing what was already known, by people with better things to do.</p>
+        <p>Halden rests on one unfashionable premise: <strong>the record is the product</strong>, and the interface, the search and the alerting are scaffolding erected around it. This has consequences we accept openly. Halden is slower to fill in than a spreadsheet. It asks for an authority on every write. It will not allow a field to be silently emptied by an integration at three in the morning. In exchange it answers questions in the past tense — something almost nothing else in a modern stack manages without a forensic exercise.</p>
+        <p>There is a version of this category that sells certainty, and it sells very well indeed. We are selling <strong>a defensible account</strong>. The distinction is invisible in a demonstration and decisive in a hearing room. An account that states plainly what it does not know, and shows the precise entry at which the gap opened, is worth a great deal more than a confident figure rendered out of a table nobody has audited since the summer of 2022.</p>
+      </div>
+      <p class="cap sig">Written in Oslo, revised in Lisbon · March 2026</p>
+    </div>
+  </section>
+
+  <!-- ═══ ROOM IV · SPECIFICATION ═══ -->
+  <section class="room room--wide spec" id="room-4" aria-labelledby="h-4">
+    <p class="room__no">Room IV <em>·</em> Specification</p>
+    <div class="stage">
+      <h2 id="h-4">Particulars</h2>
+      <div class="tablewrap">
+      <table>
+        <caption>Capability by admission · measured, not modelled · 26 July 2026</caption>
+        <thead><tr><th scope="col">Capability</th><th scope="col">Solo</th><th scope="col">Studio</th><th scope="col">Institution</th><th scope="col">Note</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Ledger retention</th><td>3 years</td><td>10 years</td><td class="y">Indefinite</td><td>A floor; schedules extend it</td></tr>
+          <tr><th scope="row">Point-in-time restore</th><td>Daily</td><td>Hourly</td><td class="y">Per entry</td><td>Restores are themselves entries</td></tr>
+          <tr><th scope="row">Records</th><td>25,000</td><td>2,000,000</td><td class="y">Unmetered</td><td>Attachments not counted</td></tr>
+          <tr><th scope="row">Storage</th><td>10 GB</td><td>2 TB</td><td>By contract</td><td>€0.019/GB beyond</td></tr>
+          <tr><th scope="row">Residency</th><td>EU</td><td>EU · UK · CA</td><td>Nominated</td><td>Including your own hardware</td></tr>
+          <tr><th scope="row">Single sign-on</th><td class="n">—</td><td class="y">SAML · OIDC</td><td class="y">+ SCIM · LDAP</td><td>Never billed as an extra</td></tr>
+          <tr><th scope="row">Legal hold</th><td class="n">—</td><td class="y">Yes</td><td class="y">Delegable</td><td>By way of Vault</td></tr>
+          <tr><th scope="row">Interface rate</th><td>60/min</td><td>1,200/min</td><td>Negotiated</td><td>Bursts to 4× for 30 s</td></tr>
+          <tr><th scope="row">Correspondence</th><td>2 business days</td><td>4 hours</td><td class="y">1 hour, 24/7</td><td>Answered by engineers</td></tr>
+          <tr><th scope="row">Availability undertaking</th><td class="n">None</td><td>99.9%</td><td>99.95%</td><td>Measured 99.98% since 2023</td></tr>
+          <tr><th scope="row">Export</th><td>CSV · MD</td><td>+ JSON · PDF/A</td><td>+ SIP (E-ARK)</td><td>Signed manifest on every tier</td></tr>
+        </tbody>
+        <tfoot><tr><td colspan="5">All admissions share one storage engine. No capability above is a flag switched off on a lesser system.</td></tr></tfoot>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ROOM V · VISITORS' BOOK ═══ -->
+  <section class="room" id="room-5" aria-labelledby="h-5" style="width:auto">
+    <p class="room__no">Room V <em>·</em> Visitors’ book</p>
+    <div class="stage">
+      <h2 id="h-5" class="disp" style="font-size:var(--t-xl);line-height:1.05;margin-bottom:calc(var(--u)*5);max-width:14ch">What people wrote on the way out</h2>
+      <div class="book">
+        <figure class="entry">
+          <blockquote>An auditor asked for the decision trail on a procurement from 2020. It used to be a fortnight of archaeology. It took forty minutes, and eleven of those were spent finding the auditor a chair.</blockquote>
+          <figcaption><b>Marit Løvaas</b><span>Head of Records · Nordvest Kommune</span></figcaption>
+        </figure>
+        <figure class="entry">
+          <blockquote>We run eleven kitchens. This is the only system where the allergen sheet, the supplier contract and the fridge log are demonstrably the same document at different ages.</blockquote>
+          <figcaption><b>Idris Bello</b><span>Operations Lead · Fennel &amp; Char</span></figcaption>
+        </figure>
+        <figure class="entry">
+          <blockquote>Provenance is our entire profession. The first vendor that understood a correction is not an erasure, and shipped it that way without being argued into it.</blockquote>
+          <figcaption><b>Dr Priya Raman</b><span>Collections Manager · Ashgrove Museum</span></figcaption>
+        </figure>
+        <figure class="entry">
+          <blockquote>Slower to fill in than the spreadsheet it replaced. That is the whole point, and it took me a year to stop resenting it and start relying on it.</blockquote>
+          <figcaption><b>Tomasz Wierzbicki</b><span>Facilities Director · Ravensworth Estates</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ROOM VI · ADMISSION ═══ -->
+  <section class="room room--tone" id="room-6" aria-labelledby="h-6" style="width:auto">
+    <p class="room__no">Room VI <em>·</em> Admission</p>
+    <div class="stage">
+      <h2 id="h-6" class="disp" style="font-size:var(--t-xl);line-height:1.05;margin-bottom:calc(var(--u)*5)">Admission</h2>
+      <div class="admission">
+        <article class="ticket">
+          <h3>Solo</h3>
+          <p class="rate">€19<small>per month · annual</small></p>
+          <p class="who">One keeper of the record. Consultants, sole practitioners, and anyone maintaining an archive out of stubbornness.</p>
+          <ul><li>Ledger and Atlas</li><li>25,000 records</li><li>Three-year retention</li><li>Full export</li><li data-no>No single sign-on</li><li data-no>No legal hold</li></ul>
+          <a class="walk" href="#room-8">Take it <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="ticket ticket--best">
+          <h3>Studio</h3>
+          <p class="rate">€58<small>per seat · most taken</small></p>
+          <p class="who">Three to two hundred people, where more than one of them is accountable for the same set of facts.</p>
+          <ul><li>All eight instruments</li><li>2,000,000 records</li><li>Ten-year retention</li><li>SAML and OIDC</li><li>Legal hold</li><li>Four-hour correspondence</li></ul>
+          <a class="walk" href="#room-8">Take it <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="ticket">
+          <h3>Institution</h3>
+          <p class="rate">By contract<small>talk to an engineer</small></p>
+          <p class="who">Public bodies and regulated trades whose retention obligation outlives their software budget.</p>
+          <ul><li>Indefinite retention</li><li>Nominated residency</li><li>Deployment on your own iron</li><li>SCIM and LDAP</li><li>Attestable audit stream</li><li>One-hour correspondence</li></ul>
+          <a class="walk" href="#room-8">Enquire <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ROOM VII · QUESTIONS ═══ -->
+  <section class="room room--wide" id="room-7" aria-labelledby="h-7">
+    <p class="room__no">Room VII <em>·</em> Questions</p>
+    <div class="stage">
+      <h2 id="h-7" class="disp" style="font-size:var(--t-xl);line-height:1.05;margin-bottom:calc(var(--u)*4)">Questions, answered</h2>
+      <div class="questions">
+        <details open>
+          <summary>What becomes of our record if Halden ceases trading?</summary>
+          <div class="a"><p>A signed, complete export is written nightly to a destination you control — an S3-compatible bucket, an SFTP endpoint, or a physical disk we post quarterly. It is a self-describing directory of Markdown, CSV, PDF/A and original attachments with a manifest, not a database dump.</p><p>The format is published CC-BY and has an independent open-source reader. Our continuity fund covers eighteen months of hosting past a wind-up.</p></div>
+        </details>
+        <details>
+          <summary>May a mistake be corrected?</summary>
+          <div class="a"><p>Yes, and the correction is itself an entry: who, when, why, and what it said before. The prior value stays legible. Append-only is not write-once, and append-only is the one professionals actually want.</p></div>
+        </details>
+        <details>
+          <summary>Do you train models on our records?</summary>
+          <div class="a"><p>No, and the contract says so in a paragraph our solicitor calls unusually short. Prospect builds its index inside your own tenancy and nothing leaves it. No aggregate model, no anonymised corpus, no opt-out control — because there is nothing to opt out of.</p></div>
+        </details>
+        <details>
+          <summary>How long does installation take?</summary>
+          <div class="a"><p>A single practitioner is productive in an afternoon. Twenty people takes three to five weeks, of which four days are software and the rest is your organisation deciding what its retention rules actually are.</p><p>We do not sell implementation services, partly on principle and partly because doing so would make that sentence dishonest.</p></div>
+        </details>
+        <details>
+          <summary>Is there a deployment on our own machines?</summary>
+          <div class="a"><p>Yes, at Institution. One container image plus PostgreSQL 16, running air-gapped and updating by image replacement. Supported four years from release.</p></div>
+        </details>
+        <details>
+          <summary>Why is there no free admission?</summary>
+          <div class="a"><p>Because a record you have not paid for is a record you will never migrate away from, and we would rather you left than stayed by inertia. Sixty-day trial at full Studio capability, no card taken.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ROOM VIII · CLOSING ═══ -->
+  <section class="room room--mid room--green closing" id="room-8" aria-labelledby="h-8">
+    <p class="room__no">Room VIII <em>·</em> Way out</p>
+    <div class="stage">
+      <h2 id="h-8">Sixty days. Every instrument. <em>No card, no call.</em></h2>
+      <p>Bring one disordered corner of the organisation — the contracts folder, the asset list, the file in the shared drive called FINAL_v7_USE_THIS. If Halden hasn’t made it defensible by the sixtieth day, close the tab. We keep nothing.</p>
+      <div class="walks">
+        <a class="walk" href="#room-0">Begin the trial <span aria-hidden="true">→</span></a>
+        <a class="walk" href="#room-7">Write to an engineer</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ END WALL ═══ -->
+  <footer class="room endwall" id="room-9" aria-label="Site index and imprint">
+    <p class="room__no">End wall <em>·</em> Index</p>
+    <div class="stage">
+      <div class="endwall__cols">
+        <div><h4>Instruments</h4><ul><li><a href="#room-2">Ledger</a></li><li><a href="#room-2">Atlas</a></li><li><a href="#room-2">Signal</a></li><li><a href="#room-2">Draft</a></li><li><a href="#room-2">Vault</a></li><li><a href="#room-2">Relay</a></li><li><a href="#room-2">Cadence</a></li><li><a href="#room-2">Prospect</a></li></ul></div>
+        <div><h4>Documentation</h4><ul><li><a href="#room-4">Specification</a></li><li><a href="#room-4">HTTP surface</a></li><li><a href="#room-4">Export format</a></li><li><a href="#room-4">Webhook signing</a></li><li><a href="#room-4">Retention schedules</a></li><li><a href="#room-4">Changelog</a></li></ul></div>
+        <div><h4>The house</h4><ul><li><a href="#room-3">Doctrine</a></li><li><a href="#room-3">Who works here</a></li><li><a href="#room-3">How we’re funded</a></li><li><a href="#room-3">Open positions</a></li><li><a href="#room-5">Customers</a></li><li><a href="#room-3">Writing</a></li></ul></div>
+        <div><h4>Assurance</h4><ul><li><a href="#room-7">Availability record</a></li><li><a href="#room-7">Incident history</a></li><li><a href="#room-7">Sub-processors</a></li><li><a href="#room-7">Penetration tests</a></li><li><a href="#room-7">Continuity fund</a></li><li><a href="#room-7">Data residency</a></li></ul></div>
+        <div><h4>Legal</h4><ul><li><a href="#room-7">Terms</a></li><li><a href="#room-7">Privacy notice</a></li><li><a href="#room-7">Processing agreement</a></li><li><a href="#room-7">Accessibility</a></li><li><a href="#room-7">Cookies</a></li><li><a href="#room-7">Imprint</a></li></ul></div>
+      </div>
+      <div class="endwall__base">
+        <p>Halden AS · Storgata 12, 0155 Oslo · Org. 923 118 774</p>
+        <p>No third-party requests, no analytics, no cookies. The progress line at the foot of the wall is driven by the scroller itself, in CSS, where the browser supports it.</p>
+        <p>© 2019–2026</p>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<nav class="progress" aria-label="Rooms">
+  <a class="progress__brand" href="#room-0"><b>Halden</b><span>Nine rooms</span></a>
+  <div class="progress__nav">
+    <a href="#room-0">Entrance</a>
+    <a href="#room-1">I · Statement</a>
+    <a href="#room-2">II · Instruments</a>
+    <a href="#room-3">III · Wall text</a>
+    <a href="#room-4">IV · Specification</a>
+    <a href="#room-5">V · Visitors</a>
+    <a href="#room-6">VI · Admission</a>
+    <a href="#room-7">VII · Questions</a>
+    <a href="#room-8">VIII · Way out</a>
+  </div>
+  <div class="progress__bar" aria-hidden="true"><span class="progress__fill" id="fill"></span></div>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  var rail = document.getElementById('rail');
+  var fill = document.getElementById('fill');
+  if(!rail) return;
+
+  var cssDriven = window.CSS && CSS.supports &&
+                  CSS.supports('animation-timeline','scroll()') &&
+                  CSS.supports('timeline-scope','--exhibit');
+
+  /* ── Fallback for the progress fill where scroll-driven CSS is absent.
+        Sets --p; the stylesheet already reads it as the default. ── */
+  if(!cssDriven && fill){
+    var queued = false;
+    function measure(){
+      queued = false;
+      var horizontal = window.innerWidth > 900;
+      var p;
+      if(horizontal){
+        var max = rail.scrollWidth - rail.clientWidth;
+        p = max > 0 ? rail.scrollLeft / max : 0;
+      } else {
+        var docMax = document.documentElement.scrollHeight - window.innerHeight;
+        p = docMax > 0 ? window.scrollY / docMax : 0;
+      }
+      fill.style.setProperty('--p', Math.max(0, Math.min(1, p)).toFixed(4));
+    }
+    function onScroll(){ if(!queued){ queued = true; requestAnimationFrame(measure); } }
+    rail.addEventListener('scroll', onScroll, {passive:true});
+    window.addEventListener('scroll', onScroll, {passive:true});
+    window.addEventListener('resize', onScroll, {passive:true});
+    measure();
+  }
+
+  /* ── Mark the room currently on the wall in front of you ── */
+  if('IntersectionObserver' in window){
+    var map = {};
+    Array.prototype.forEach.call(document.querySelectorAll('.progress__nav a'), function(a){
+      map[a.getAttribute('href').slice(1)] = a;
+    });
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var a = map[en.target.id];
+        if(!a) return;
+        Object.keys(map).forEach(function(k){ map[k].removeAttribute('aria-current'); });
+        a.setAttribute('aria-current','true');
+        /* keep the active label visible in the rail's own overflow */
+        var nav = a.parentNode;
+        if(nav.scrollWidth > nav.clientWidth){
+          var want = a.offsetLeft - nav.clientWidth/2 + a.offsetWidth/2;
+          nav.scrollTo({left: want, behavior: 'auto'});
+        }
+      });
+    }, {root: window.innerWidth > 900 ? rail : null, threshold: 0.55});
+    Array.prototype.forEach.call(document.querySelectorAll('.room'), function(s){ io.observe(s); });
+  }
+
+  /* ── Vertical wheel becomes lateral travel, but only over the wall,
+        only on a real pointer, and never when the user is scrolling a
+        room's own overflow. Shift+wheel and trackpads keep working. ── */
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!still && window.matchMedia('(hover: hover) and (pointer: fine)').matches){
+    rail.addEventListener('wheel', function(e){
+      if(window.innerWidth <= 900) return;
+      if(Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;      /* already lateral */
+      var room = e.target.closest ? e.target.closest('.room') : null;
+      if(room && room.scrollHeight > room.clientHeight + 2){
+        var atTop = room.scrollTop <= 0, atEnd = room.scrollTop + room.clientHeight >= room.scrollHeight - 1;
+        if((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atEnd)) return;   /* let the room scroll */
+      }
+      e.preventDefault();
+      /* 'instant' overrides the CSS smooth scroll-behavior, which would
+         otherwise turn every wheel notch into a queued animation. */
+      try { rail.scrollBy({left: e.deltaY, behavior: 'instant'}); }
+      catch (err) { rail.scrollLeft += e.deltaY; }
+    }, {passive:false});
+  }
+})();
+</script>
+</body>
+</html>

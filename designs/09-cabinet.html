@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halden — The Cabinet</title>
+<meta name="description" content="Halden's eight instruments, laid out in a cabinet: each one in its own case, with a label, in a place you can return to.">
+<style>
+/* ═══════════════════════════════════════════════════════════════════
+   CABINET — theme tokens
+   ═══════════════════════════════════════════════════════════════════ */
+:root{
+  /* ── colour: limestone room, baize interiors, brass fittings ── */
+  --room:     #cfcabb;
+  --room-2:   #c2bcaa;
+  --room-3:   #b6af9b;
+  --felt:     #2d4b3f;
+  --felt-2:   #223a31;
+  --felt-hi:  #3b6153;
+  --brass:    #9c7a34;
+  --brass-hi: #d6b169;
+  --ink:      #201d18;
+  --ink-70:   #201d18b3;
+  --ink-45:   #201d1873;
+  --bone:     #f0ead9;
+  --bone-70:  #f0ead9b3;
+  --bone-45:  #f0ead973;
+
+  /* ── type: specimen labels in mono, plates in serif ── */
+  --serif: "Iowan Old Style", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --mono:  ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --t-micro:0.625rem;
+  --t-xs:  0.75rem;
+  --t-sm:  0.875rem;
+  --t-base:1rem;
+  --t-md:  1.1875rem;
+  --t-lg:  1.5rem;
+  --t-xl:  2.125rem;
+  --t-2xl: 3.25rem;
+  --lh:    1.6;
+  --track-lbl: 0.22em;
+  --measure: 34em;
+
+  /* ── space ── */
+  --u: 8px;
+  --pad: clamp(18px, 2.2vw, 34px);
+  --gap: 20px;
+
+  --hair: 1px solid #201d1826;
+  --brassline: 1px solid var(--brass);
+  --chamfer: 14px;
+  --radius: 0;
+
+  /* ── motion ── */
+  --dur: 760ms;
+  --dur-fast: 180ms;
+  --ease: cubic-bezier(.18,.86,.24,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--ink);
+  background:
+    radial-gradient(120% 90% at 50% 0%, #ffffff2e 0%, #0000 60%),
+    repeating-linear-gradient(112deg, #0000 0 22px, #201d1808 22px 23px),
+    var(--room);
+  font:var(--t-base)/var(--lh) var(--serif);
+  overflow:hidden;
+  overscroll-behavior:none;
+  -webkit-font-smoothing:antialiased;
+}
+body[data-view="list"]{overflow:auto}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+svg{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+::selection{background:var(--brass);color:var(--bone)}
+
+.lbl{
+  font:500 var(--t-micro)/1.5 var(--mono);text-transform:uppercase;
+  letter-spacing:var(--track-lbl);color:var(--ink-45);
+}
+.lbl em{font-style:normal;color:var(--brass)}
+.felt .lbl{color:var(--bone-45)}
+.felt .lbl em{color:var(--brass-hi)}
+
+/* ═══ THE STAGE ═══ */
+.stage{
+  position:fixed;inset:0;
+  overflow:hidden;
+  cursor:grab;
+  touch-action:none;
+}
+.stage[data-dragging]{cursor:grabbing}
+.stage:focus-visible{outline:2px solid var(--brass);outline-offset:-6px}
+.plane{
+  position:absolute;top:0;left:0;
+  width:4180px;height:2320px;
+  transform-origin:0 0;
+  transform:translate3d(calc(var(--tx,0) * 1px), calc(var(--ty,0) * 1px), 0) scale(var(--s,1));
+  transition:transform var(--dur) var(--ease);
+  will-change:transform;
+}
+.plane[data-instant]{transition:none}
+/* the floor: a faint ruled grid so panning has a sense of place */
+.plane::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    repeating-linear-gradient(to right, #201d1814 0 1px, transparent 1px 120px),
+    repeating-linear-gradient(to bottom, #201d1814 0 1px, transparent 1px 120px);
+}
+
+/* ═══ A CASE ═══ */
+.case{
+  position:absolute;
+  background:var(--room-2);
+  padding:var(--pad);
+  clip-path:polygon(
+    var(--chamfer) 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer),
+    100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%,
+    var(--chamfer) 100%, 0 calc(100% - var(--chamfer)), 0 var(--chamfer)
+  );
+  box-shadow:0 18px 40px -22px #201d18aa;
+}
+/* the brass frame, drawn just inside the chamfer */
+.case::after{
+  content:"";position:absolute;inset:5px;pointer-events:none;
+  border:var(--brassline);opacity:.55;
+  clip-path:inherit;
+}
+.case.felt{background:var(--felt);color:var(--bone)}
+.case.felt::after{border-color:var(--brass-hi);opacity:.5}
+.case.felt :focus-visible{outline-color:var(--brass-hi)}
+.case.bone{background:var(--bone)}
+.case__label{
+  display:flex;align-items:baseline;gap:1em;flex-wrap:wrap;
+  border-bottom:var(--brassline);padding-bottom:calc(var(--u)*1.5);
+  margin-bottom:calc(var(--u)*3);
+}
+.case.felt .case__label{border-bottom-color:#d6b16966}
+.case h2{font-size:var(--t-xl);font-weight:400;line-height:1.06;letter-spacing:-0.022em;text-wrap:balance}
+.case h2 em{font-style:italic;color:var(--brass)}
+.case.felt h2 em{color:var(--brass-hi)}
+.case p{line-height:1.62}
+
+/* placement — the cabinet's own arrangement */
+#case-0{left:120px;  top:120px;  width:660px}
+#case-1{left:860px;  top:180px;  width:540px}
+#case-2{left:120px;  top:760px;  width:1280px}
+#case-3{left:1480px; top:120px;  width:620px}
+#case-4{left:1480px; top:900px;  width:900px}
+#case-5{left:2180px; top:120px;  width:640px}
+#case-6{left:2460px; top:900px;  width:760px}
+#case-7{left:2900px; top:120px;  width:640px}
+#case-8{left:3300px; top:900px;  width:660px}
+#case-9{left:120px;  top:1560px; width:1280px}
+
+/* ═══ CASE 0 — the plate ═══ */
+.plate h1{font-size:var(--t-2xl);font-weight:400;line-height:.98;letter-spacing:-0.03em;text-wrap:balance}
+.plate h1 em{font-style:italic;color:var(--brass-hi)}
+.plate .lede{margin-top:calc(var(--u)*3);font-size:var(--t-md);color:var(--bone-70);max-width:var(--measure)}
+.plate dl{margin-top:calc(var(--u)*4);display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*1.25) calc(var(--u)*3);border-top:1px solid #d6b16944;padding-top:calc(var(--u)*2.5)}
+.plate dt{font:500 var(--t-micro)/1.6 var(--mono);text-transform:uppercase;letter-spacing:var(--track-lbl);color:var(--bone-45)}
+.plate dd{font-size:var(--t-sm);text-align:right}
+
+.brassbtn{
+  display:inline-flex;align-items:center;gap:.7em;
+  border:var(--brassline);color:var(--ink);
+  padding:calc(var(--u)*1.5) calc(var(--u)*3);
+  font:500 var(--t-micro)/1 var(--mono);text-transform:uppercase;letter-spacing:var(--track-lbl);
+  transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease);
+}
+.brassbtn:hover,.brassbtn:focus-visible{background:var(--brass);color:var(--bone);border-color:var(--brass)}
+.felt .brassbtn{border-color:var(--brass-hi);color:var(--bone)}
+.felt .brassbtn:hover,.felt .brassbtn:focus-visible{background:var(--brass-hi);color:var(--felt-2)}
+.brassbtn--fill{background:var(--brass);border-color:var(--brass);color:var(--bone)}
+.brassbtn--fill:hover,.brassbtn--fill:focus-visible{background:var(--ink);border-color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.5);margin-top:calc(var(--u)*4)}
+
+/* ═══ CASE 1 — three tenets ═══ */
+.tenets{display:grid;gap:calc(var(--u)*3)}
+.tenets section{border-top:var(--hair);padding-top:calc(var(--u)*2)}
+.tenets h3{font-size:var(--t-md);font-weight:400;font-style:italic;margin-bottom:calc(var(--u)*1)}
+.tenets p{font-size:var(--t-sm);color:var(--ink-70)}
+
+/* ═══ CASE 2 — the eight specimens ═══ */
+.specimens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.specimen{
+  background:var(--felt);color:var(--bone);
+  padding:calc(var(--u)*2.5);
+  display:flex;flex-direction:column;gap:calc(var(--u)*1.5);
+  border:1px solid var(--felt-hi);
+  transition:transform var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease);
+}
+.specimen:hover,.specimen:focus-within{transform:translateY(-3px);box-shadow:0 12px 22px -14px #201d18}
+.specimen__fig{
+  height:76px;display:grid;place-items:center;
+  background:var(--felt-2);border:1px solid #d6b16933;
+}
+.specimen__fig svg{width:42px;height:42px;color:var(--brass-hi)}
+.specimen h3{font-size:var(--t-md);font-weight:400;letter-spacing:-0.01em}
+.specimen p{font-size:var(--t-sm);color:var(--bone-70);line-height:1.5}
+.specimen .lbl{margin-top:auto;padding-top:calc(var(--u)*1.5);border-top:1px solid #d6b16926}
+
+/* ═══ CASE 3 — wall text ═══ */
+.walltext p{margin-bottom:1.15em;font-size:var(--t-sm);line-height:1.72}
+.walltext p:last-child{margin-bottom:0}
+.walltext p:first-of-type::first-letter{
+  float:left;font-size:3.2em;line-height:.82;padding-right:.07em;margin-top:.05em;color:var(--brass);
+}
+.walltext strong{font-weight:400;font-style:italic;color:var(--brass)}
+.walltext .sig{margin-top:calc(var(--u)*3);border-top:var(--hair);padding-top:calc(var(--u)*2)}
+
+/* ═══ CASE 4 — the register (table) ═══ */
+.register{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:var(--t-sm)}
+caption{text-align:left;padding-bottom:calc(var(--u)*2);font:500 var(--t-micro)/1.5 var(--mono);text-transform:uppercase;letter-spacing:var(--track-lbl);color:var(--ink-45)}
+th,td{padding:calc(var(--u)*1.5) calc(var(--u)*2.5) calc(var(--u)*1.5) 0;text-align:left;vertical-align:top;border-bottom:var(--hair)}
+thead th{font:500 var(--t-micro)/1.5 var(--mono);text-transform:uppercase;letter-spacing:var(--track-lbl);color:var(--ink-45);border-bottom:var(--brassline);white-space:nowrap}
+tbody th{font-weight:400;white-space:nowrap}
+tbody td{color:var(--ink-70)}
+tbody tr:hover th,tbody tr:hover td{background:#9c7a341f}
+td .y{color:var(--brass);font-style:italic}
+td .n{color:var(--ink-45)}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+.tallies{display:flex;flex-wrap:wrap;gap:calc(var(--u)*3) calc(var(--u)*6);margin-top:calc(var(--u)*4);border-top:var(--brassline);padding-top:calc(var(--u)*3)}
+.tallies div b{display:block;font-size:var(--t-lg);line-height:1;letter-spacing:-0.02em}
+.tallies div span{display:block;margin-top:calc(var(--u)*1)}
+
+/* ═══ CASE 5 — the visitors' book ═══ */
+.visitors{display:grid;gap:calc(var(--u)*4)}
+.visitors figure{border-top:var(--hair);padding-top:calc(var(--u)*2)}
+.visitors blockquote{font-size:var(--t-md);line-height:1.42;font-style:italic;text-wrap:pretty}
+.visitors figcaption{margin-top:calc(var(--u)*2);font-size:var(--t-sm)}
+.visitors figcaption b{font-weight:400}
+.visitors figcaption span{display:block;margin-top:calc(var(--u)*.5)}
+
+/* ═══ CASE 6 — admissions ═══ */
+.tickets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.ticket{border:var(--hair);border-top:var(--brassline);padding:calc(var(--u)*2.5);display:flex;flex-direction:column;background:#ffffff1f}
+.ticket--best{border-top-width:3px;background:#9c7a3417}
+.ticket h3{font-size:var(--t-md);font-weight:400;font-variant-caps:small-caps;letter-spacing:.05em}
+.ticket .rate{margin-top:calc(var(--u)*2);font-size:var(--t-lg);letter-spacing:-0.02em;line-height:1}
+.ticket .rate small{display:block;margin-top:calc(var(--u)*1.25);font:500 var(--t-micro)/1.5 var(--mono);text-transform:uppercase;letter-spacing:var(--track-lbl);color:var(--ink-45)}
+.ticket .who{margin-top:calc(var(--u)*2);font-size:var(--t-sm);color:var(--ink-70);min-height:5.5em}
+.ticket ul{margin-block:calc(var(--u)*2.5);display:grid;gap:calc(var(--u)*.75)}
+.ticket li{font-size:var(--t-sm);display:grid;grid-template-columns:1.3em minmax(0,1fr);color:var(--ink-70)}
+.ticket li::before{content:"·";color:var(--brass);font-weight:700}
+.ticket li[data-n]{color:var(--ink-45)}
+.ticket li[data-n]::before{content:"–";font-weight:400;color:var(--ink-45)}
+.ticket .brassbtn{margin-top:auto;justify-content:center}
+
+/* ═══ CASE 7 — enquiries ═══ */
+.enquiries details{border-bottom:1px solid #d6b16933}
+.enquiries summary{
+  list-style:none;cursor:pointer;padding-block:calc(var(--u)*2);
+  display:grid;grid-template-columns:minmax(0,1fr) 1.3em;gap:calc(var(--u)*2);align-items:baseline;
+  font-size:var(--t-md);line-height:1.3;
+}
+.enquiries summary::-webkit-details-marker{display:none}
+.enquiries summary::after{content:"+";justify-self:end;font-family:var(--mono);font-size:var(--t-sm);color:var(--brass-hi)}
+.enquiries details[open] summary::after{content:"–"}
+.enquiries details[open] summary,.enquiries summary:hover{color:var(--brass-hi)}
+.enquiries .a{padding-bottom:calc(var(--u)*3)}
+.enquiries .a p{font-size:var(--t-sm);color:var(--bone-70);line-height:1.65}
+.enquiries .a p + p{margin-top:.85em}
+
+/* ═══ CASE 8 — the way out ═══ */
+.wayout h2{font-size:var(--t-xl);line-height:1.04;max-width:16ch}
+.wayout p{margin-top:calc(var(--u)*3);color:var(--bone-70);font-size:var(--t-sm)}
+
+/* ═══ CASE 9 — the index ═══ */
+.index__cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--u)*4) var(--gap)}
+.index h4{font:500 var(--t-micro)/1 var(--mono);text-transform:uppercase;letter-spacing:var(--track-lbl);color:var(--brass);border-bottom:var(--hair);padding-bottom:calc(var(--u)*1.25);margin-bottom:calc(var(--u)*1.5)}
+.index li a{display:block;padding-block:calc(var(--u)*.5);font-size:var(--t-sm);color:var(--ink-70)}
+.index li a:hover,.index li a:focus-visible{color:var(--brass);text-decoration:underline;text-underline-offset:3px}
+.index__base{margin-top:calc(var(--u)*4);border-top:var(--brassline);padding-top:calc(var(--u)*2);font-size:var(--t-xs);color:var(--ink-45);display:flex;flex-wrap:wrap;gap:calc(var(--u)*1) calc(var(--u)*4);justify-content:space-between}
+
+/* ═══ INSTRUMENT PANEL (the spatial chrome) ═══ */
+.console{
+  position:fixed;z-index:70;left:0;right:0;bottom:0;
+  display:flex;align-items:stretch;gap:0;
+  background:var(--room-2);
+  border-top:var(--brassline);
+  box-shadow:0 -14px 34px -24px #201d18;
+}
+.console__brand{
+  display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*.5);
+  padding:calc(var(--u)*1.5) calc(var(--u)*2.5);border-right:var(--hair);flex:0 0 auto;
+}
+.console__brand b{font-size:var(--t-md);font-weight:400;font-variant-caps:small-caps;letter-spacing:.08em;line-height:1}
+.console__nav{
+  display:flex;gap:0;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;align-items:stretch;
+}
+.console__nav::-webkit-scrollbar{display:none}
+.console__nav button{
+  padding:calc(var(--u)*1.5) calc(var(--u)*2);white-space:nowrap;
+  font:500 var(--t-micro)/1.4 var(--mono);text-transform:uppercase;letter-spacing:var(--track-lbl);
+  color:var(--ink-45);border-right:var(--hair);
+  transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease);
+  display:flex;align-items:center;gap:.6em;
+}
+.console__nav button::before{content:attr(data-n);color:var(--brass);opacity:.7}
+.console__nav button:hover{background:#9c7a341f;color:var(--ink)}
+.console__nav button[aria-current="true"]{background:var(--felt);color:var(--bone)}
+.console__nav button[aria-current="true"]::before{color:var(--brass-hi);opacity:1}
+.console__tools{display:flex;align-items:center;gap:calc(var(--u)*.5);padding-inline:calc(var(--u)*1.5);border-left:var(--hair);flex:0 0 auto}
+.console__tools button{
+  width:32px;height:32px;display:grid;place-items:center;border:var(--hair);
+  font:500 var(--t-sm)/1 var(--mono);color:var(--ink-70);
+}
+.console__tools button:hover{background:var(--brass);color:var(--bone);border-color:var(--brass)}
+.console__tools .wide{width:auto;padding-inline:calc(var(--u)*1.5);font-size:var(--t-micro);text-transform:uppercase;letter-spacing:var(--track-lbl)}
+
+/* minimap */
+.minimap{
+  position:fixed;z-index:70;right:calc(var(--u)*2);top:calc(var(--u)*2);
+  width:190px;background:var(--room-2);border:var(--brassline);
+  padding:calc(var(--u)*1.25);
+}
+.minimap b{display:block;margin-bottom:calc(var(--u)*1)}
+.minimap svg{width:100%;height:auto;display:block;cursor:pointer}
+.minimap .mm-case{fill:#201d1826;stroke:#201d1840;stroke-width:6;transition:fill var(--dur-fast) var(--ease)}
+.minimap .mm-case:hover{fill:#9c7a3466}
+.minimap .mm-case[data-active]{fill:#2d4b3f}
+.minimap .mm-view{fill:none;stroke:var(--brass);stroke-width:14}
+@media (max-width:1080px){ .minimap{display:none} }
+
+.hintbar{
+  position:fixed;z-index:69;left:calc(var(--u)*2);top:calc(var(--u)*2);
+  background:var(--room-2);border:var(--brassline);padding:calc(var(--u)*1.25) calc(var(--u)*2);
+  max-width:min(340px, 60vw);
+}
+.hintbar p{font:500 var(--t-micro)/1.7 var(--mono);text-transform:uppercase;letter-spacing:var(--track-lbl);color:var(--ink-45)}
+.hintbar kbd{font:inherit;color:var(--ink)}
+@media (max-width:1080px){ .hintbar{display:none} }
+
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-140px;z-index:200;background:var(--brass);color:var(--bone);padding:calc(var(--u)*1.5) calc(var(--u)*2.5);font:500 var(--t-micro)/1 var(--mono);text-transform:uppercase;letter-spacing:var(--track-lbl)}
+.skip:focus{top:12px}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LIST VIEW — the escape hatch, and the layout below 980px.
+   The same DOM, laid out as an ordinary vertical page.
+   ═══════════════════════════════════════════════════════════════════ */
+body[data-view="list"] .stage{position:static;overflow:visible;cursor:auto}
+body[data-view="list"] .plane{
+  position:static;width:auto;height:auto;transform:none;transition:none;
+  max-width:1180px;margin-inline:auto;
+  padding:calc(var(--u)*4) var(--pad) calc(var(--u)*16);
+  display:grid;gap:calc(var(--u)*4);
+}
+body[data-view="list"] .plane::before{display:none}
+body[data-view="list"] .case{position:static;width:auto !important;left:auto;top:auto}
+body[data-view="list"] .minimap,
+body[data-view="list"] .hintbar{display:none}
+
+@media (max-width:980px){
+  body{overflow:auto}
+  .stage{position:static;overflow:visible;cursor:auto}
+  .plane{
+    position:static;width:auto;height:auto;transform:none !important;transition:none;
+    padding:calc(var(--u)*3) var(--pad) calc(var(--u)*16);
+    display:grid;gap:calc(var(--u)*3);
+  }
+  .plane::before{display:none}
+  .case{position:static;width:auto !important}
+  .minimap,.hintbar,.console__tools{display:none}
+  .specimens{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tickets,.index__cols{grid-template-columns:minmax(0,1fr)}
+  .index__cols{gap:calc(var(--u)*3)}
+}
+@media (max-width:560px){
+  .specimens{grid-template-columns:minmax(0,1fr)}
+  :root{--t-2xl:2.25rem;--t-xl:1.625rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body data-view="spatial">
+
+<a class="skip" href="#case-0">Skip to the first case</a>
+
+<div class="stage" id="stage" tabindex="0" role="application" aria-label="Cabinet — drag to pan, arrow keys to move, plus and minus to zoom. A list view is available in the panel at the foot of the screen.">
+  <div class="plane" id="plane">
+
+    <!-- ═══ CASE 0 — THE PLATE ═══ -->
+    <section class="case felt plate" id="case-0" aria-labelledby="h-0">
+      <div class="case__label"><span class="lbl">Case i <em>·</em> Plate</span><span class="lbl">Halden <em>·</em> Est. 2019</span></div>
+      <h1 id="h-0">Eight instruments, each one in <em>its own case</em></h1>
+      <p class="lede">Halden is an append-only record system. Nothing in it is overwritten; corrections are entries, deletions are certified, and every value can be traced to the entry that made it. The cabinet below holds one case per part of the argument. Move around it however you like.</p>
+      <dl>
+        <dt>Founded</dt><dd>March 2019</dd>
+        <dt>Houses</dt><dd>Oslo · Lisbon</dd>
+        <dt>Hands</dt><dd>Eleven</dd>
+        <dt>In service</dt><dd>4,180 organisations</dd>
+        <dt>Territories</dt><dd>Forty-one</dd>
+        <dt>Records lost</dt><dd>None, ever</dd>
+      </dl>
+      <div class="acts">
+        <a class="brassbtn brassbtn--fill" href="#case-6">Admissions</a>
+        <a class="brassbtn" href="#case-4">The register</a>
+      </div>
+    </section>
+
+    <!-- ═══ CASE 1 — TENETS ═══ -->
+    <section class="case" id="case-1" aria-labelledby="h-1">
+      <div class="case__label"><span class="lbl">Case ii <em>·</em> Tenets</span></div>
+      <h2 id="h-1">Three things this house <em>holds to</em></h2>
+      <div class="tenets" style="margin-top:calc(var(--u)*3)">
+        <section><h3>Append, never overwrite</h3><p>Every write is an entry with an actor, a timestamp, an authority and the state that preceded it. A correction is also an entry, and it must state its reason before it will commit.</p></section>
+        <section><h3>Legible without the software</h3><p>A complete export is written nightly to a place you own — Markdown, CSV, PDF/A, originals, signed manifest. The format is CC-BY and has an independent reader.</p></section>
+        <section><h3>The instrument does not editorialise</h3><p>No recommendation engine, no activity graph, no notification whose only purpose is to be counted. Predictive scoring on people has been declined in writing four times.</p></section>
+      </div>
+    </section>
+
+    <!-- ═══ CASE 2 — SPECIMENS ═══ -->
+    <section class="case" id="case-2" aria-labelledby="h-2">
+      <div class="case__label"><span class="lbl">Case iii <em>·</em> Specimens</span><span class="lbl">Eight units <em>·</em> one shared record</span></div>
+      <h2 id="h-2">The <em>eight</em></h2>
+      <div class="specimens" style="margin-top:calc(var(--u)*3)">
+        <article class="specimen"><div class="specimen__fig"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="4" width="20" height="24" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 10h12M10 16h12M10 22h7" stroke="currentColor" stroke-width="1.2"/></svg></div><h3>Ledger</h3><p>The append-only spine. Actor, authority, timestamp and prior state, at any point in the past.</p><span class="lbl">Core <em>·</em> 2019</span></article>
+        <article class="specimen"><div class="specimen__fig"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="23" cy="14" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="14" cy="24" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M13.2 11.4l6.6 1.4M12 13.2l1.4 7.5" stroke="currentColor" stroke-width="1.2"/></svg></div><h3>Atlas</h3><p>One map of everything held, and every relation between the things in it.</p><span class="lbl">Core <em>·</em> 2019</span></article>
+        <article class="specimen"><div class="specimen__fig"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 21l6-9 5 6 4-11 4 14h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></div><h3>Signal</h3><p>Thresholds that speak before a thing breaks: expiry, drift, unexpected silence.</p><span class="lbl">Standard <em>·</em> 2020</span></article>
+        <article class="specimen"><div class="specimen__fig"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h11l6 6v18H8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M19 4v6h6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><h3>Draft</h3><p>Writing that inherits retention, permission and citation from what it attaches to.</p><span class="lbl">Standard <em>·</em> 2021</span></article>
+        <article class="specimen"><div class="specimen__fig"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="13" width="20" height="15" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M11 13V9a5 5 0 0110 0v4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></div><h3>Vault</h3><p>Retention schedules, legal holds, and lawful deletion with a certificate each time.</p><span class="lbl">Standard <em>·</em> 2021</span></article>
+        <article class="specimen"><div class="specimen__fig"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4 16h7m10 0h7M16 4v7m0 10v7" stroke="currentColor" stroke-width="1.2"/></svg></div><h3>Relay</h3><p>Stable HTTP surface, signed webhooks, and forty-one hand-kept connectors.</p><span class="lbl">Standard <em>·</em> 2022</span></article>
+        <article class="specimen"><div class="specimen__fig"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M16 8v8l6 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div><h3>Cadence</h3><p>Recurring obligations on a schedule; each discharge writes an entry, each lapse shows.</p><span class="lbl">Extended <em>·</em> 2023</span></article>
+        <article class="specimen"><div class="specimen__fig"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M21 21l7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div><h3>Prospect</h3><p>Search over the whole corpus, index built and kept inside your own tenancy.</p><span class="lbl">Extended <em>·</em> 2024</span></article>
+      </div>
+    </section>
+
+    <!-- ═══ CASE 3 — WALL TEXT ═══ -->
+    <section class="case bone walltext" id="case-3" aria-labelledby="h-3">
+      <div class="case__label"><span class="lbl">Case iv <em>·</em> Wall text</span></div>
+      <h2 id="h-3" style="margin-bottom:calc(var(--u)*3)">On the cost of <em>not knowing</em></h2>
+      <p>The expensive failures inside an organisation are almost never failures of intent. They are failures of retrieval. Somebody made a perfectly reasonable decision on a Tuesday in 2021, wrote it into an email thread, and the thread left the building when they did. Three years later that decision still governs how a listed property is insured, and nobody currently drawing a salary can say why. The cost is not the mistake — it is the eleven weeks spent reconstructing what was already known.</p>
+      <p>Halden rests on one unfashionable premise: <strong>the record is the product</strong>, and the interface, the search and the alerting are scaffolding erected around it. Halden is slower to fill in than a spreadsheet. It asks for an authority on every write. In exchange it answers questions in the past tense, which almost nothing else in a modern stack can do without a forensic exercise.</p>
+      <p>There is a version of this category that sells certainty. We sell <strong>a defensible account</strong>. The difference is invisible in a demonstration and decisive in a hearing room. An account that states plainly what it does not know, and shows the exact entry where the gap opened, is worth a great deal more than a confident figure drawn from a table nobody has audited since 2022.</p>
+      <p class="lbl sig">Written in Oslo, revised in Lisbon <em>·</em> March 2026</p>
+    </section>
+
+    <!-- ═══ CASE 4 — THE REGISTER ═══ -->
+    <section class="case" id="case-4" aria-labelledby="h-4">
+      <div class="case__label"><span class="lbl">Case v <em>·</em> Register</span><span class="lbl">Measured, not modelled <em>·</em> 26 Jul 2026</span></div>
+      <h2 id="h-4" style="margin-bottom:calc(var(--u)*3)">Particulars</h2>
+      <div class="register">
+        <table>
+          <caption>Capability by admission</caption>
+          <thead><tr><th scope="col">Capability</th><th scope="col">Solo</th><th scope="col">Studio</th><th scope="col">Institution</th><th scope="col">Note</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Ledger retention</th><td>3 years</td><td>10 years</td><td class="y">Indefinite</td><td>A floor; schedules extend it</td></tr>
+            <tr><th scope="row">Point-in-time restore</th><td>Daily</td><td>Hourly</td><td class="y">Per entry</td><td>Restores are themselves entries</td></tr>
+            <tr><th scope="row">Records</th><td>25,000</td><td>2,000,000</td><td class="y">Unmetered</td><td>Attachments not counted</td></tr>
+            <tr><th scope="row">Storage</th><td>10 GB</td><td>2 TB</td><td>By contract</td><td>€0.019/GB beyond</td></tr>
+            <tr><th scope="row">Residency</th><td>EU</td><td>EU · UK · CA</td><td>Nominated</td><td>Including your own hardware</td></tr>
+            <tr><th scope="row">Single sign-on</th><td class="n">—</td><td class="y">SAML · OIDC</td><td class="y">+ SCIM · LDAP</td><td>Never billed separately</td></tr>
+            <tr><th scope="row">Legal hold</th><td class="n">—</td><td class="y">Yes</td><td class="y">Delegable</td><td>By way of Vault</td></tr>
+            <tr><th scope="row">Interface rate</th><td>60/min</td><td>1,200/min</td><td>Negotiated</td><td>Bursts to 4× for 30 s</td></tr>
+            <tr><th scope="row">Correspondence</th><td>2 business days</td><td>4 hours</td><td class="y">1 hour, 24/7</td><td>Answered by engineers</td></tr>
+            <tr><th scope="row">Availability</th><td class="n">No undertaking</td><td>99.9%</td><td>99.95%</td><td>Measured 99.98% since 2023</td></tr>
+            <tr><th scope="row">Export</th><td>CSV · MD</td><td>+ JSON · PDF/A</td><td>+ SIP (E-ARK)</td><td>Signed manifest, all tiers</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tallies">
+        <div><b>4,180</b><span class="lbl">Organisations</span></div>
+        <div><b>41</b><span class="lbl">Territories</span></div>
+        <div><b>99.98%</b><span class="lbl">Availability, 36 mo</span></div>
+        <div><b>2.1s</b><span class="lbl">Median sync</span></div>
+        <div><b>Nil</b><span class="lbl">Records lost</span></div>
+      </div>
+    </section>
+
+    <!-- ═══ CASE 5 — VISITORS ═══ -->
+    <section class="case" id="case-5" aria-labelledby="h-5">
+      <div class="case__label"><span class="lbl">Case vi <em>·</em> Visitors’ book</span></div>
+      <h2 id="h-5" style="margin-bottom:calc(var(--u)*3)">What people wrote on the <em>way out</em></h2>
+      <div class="visitors">
+        <figure><blockquote>An auditor asked for the decision trail on a procurement from 2020. It used to be a fortnight of archaeology. It took forty minutes, and eleven of those were spent finding the auditor a chair.</blockquote><figcaption><b>Marit Løvaas</b><span class="lbl">Head of Records <em>·</em> Nordvest Kommune</span></figcaption></figure>
+        <figure><blockquote>We run eleven kitchens. This is the only system where the allergen sheet, the supplier contract and the fridge log are demonstrably the same document at different ages.</blockquote><figcaption><b>Idris Bello</b><span class="lbl">Operations Lead <em>·</em> Fennel &amp; Char</span></figcaption></figure>
+        <figure><blockquote>Provenance is our entire profession. The first vendor that understood a correction is not an erasure, and shipped it that way without being argued into it.</blockquote><figcaption><b>Dr Priya Raman</b><span class="lbl">Collections Manager <em>·</em> Ashgrove Museum</span></figcaption></figure>
+        <figure><blockquote>Slower to fill in than the spreadsheet it replaced. That is the whole point, and it took me a year to stop resenting it.</blockquote><figcaption><b>Tomasz Wierzbicki</b><span class="lbl">Facilities Director <em>·</em> Ravensworth Estates</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ═══ CASE 6 — ADMISSIONS ═══ -->
+    <section class="case" id="case-6" aria-labelledby="h-6">
+      <div class="case__label"><span class="lbl">Case vii <em>·</em> Admissions</span><span class="lbl">EUR <em>·</em> annual <em>·</em> ex. VAT</span></div>
+      <h2 id="h-6" style="margin-bottom:calc(var(--u)*3)">Admissions</h2>
+      <div class="tickets">
+        <article class="ticket">
+          <h3>Solo</h3>
+          <p class="rate">€19<small>per month</small></p>
+          <p class="who">One keeper of the record. Consultants, sole practitioners, and anyone maintaining an archive out of stubbornness.</p>
+          <ul><li>Ledger and Atlas</li><li>25,000 records</li><li>Three-year retention</li><li>Full export</li><li data-n>No single sign-on</li><li data-n>No legal hold</li></ul>
+          <a class="brassbtn" href="#case-8">Take it</a>
+        </article>
+        <article class="ticket ticket--best">
+          <h3>Studio</h3>
+          <p class="rate">€58<small>per seat · most taken</small></p>
+          <p class="who">Three to two hundred people, where more than one of them is accountable for the same set of facts.</p>
+          <ul><li>All eight instruments</li><li>2,000,000 records</li><li>Ten-year retention</li><li>SAML and OIDC</li><li>Legal hold</li><li>Four-hour correspondence</li></ul>
+          <a class="brassbtn brassbtn--fill" href="#case-8">Take it</a>
+        </article>
+        <article class="ticket">
+          <h3>Institution</h3>
+          <p class="rate">By contract<small>talk to an engineer</small></p>
+          <p class="who">Public bodies and regulated trades whose retention obligation outlives their software budget.</p>
+          <ul><li>Indefinite retention</li><li>Nominated residency</li><li>Deployment on your own iron</li><li>SCIM and LDAP</li><li>Attestable audit stream</li><li>One-hour correspondence</li></ul>
+          <a class="brassbtn" href="#case-8">Enquire</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═══ CASE 7 — ENQUIRIES ═══ -->
+    <section class="case felt enquiries" id="case-7" aria-labelledby="h-7">
+      <div class="case__label"><span class="lbl">Case viii <em>·</em> Enquiries</span><span class="lbl">Six, answered</span></div>
+      <h2 id="h-7" style="margin-bottom:calc(var(--u)*2)">Enquiries</h2>
+      <details open>
+        <summary>What becomes of our record if Halden ceases trading?</summary>
+        <div class="a"><p>A signed, complete export is written nightly to a destination you control — an S3-compatible bucket, an SFTP endpoint, or a physical disk we post quarterly. It is a self-describing directory of Markdown, CSV, PDF/A and original attachments with a manifest, not a database dump.</p><p>The format is published CC-BY and has an independent open-source reader. Our continuity fund covers eighteen months of hosting past a wind-up.</p></div>
+      </details>
+      <details>
+        <summary>May a mistake be corrected?</summary>
+        <div class="a"><p>Yes, and the correction is itself an entry: who, when, why, and what it said before. The prior value stays legible. Append-only is not write-once, and append-only is the one professionals actually want.</p></div>
+      </details>
+      <details>
+        <summary>Do you train models on our records?</summary>
+        <div class="a"><p>No, and the contract says so in a paragraph our solicitor calls unusually short. Prospect builds its index inside your own tenancy and nothing leaves it. There is no aggregate model and no opt-out control, because there is nothing to opt out of.</p></div>
+      </details>
+      <details>
+        <summary>How long does installation take?</summary>
+        <div class="a"><p>A single practitioner is productive in an afternoon. Twenty people takes three to five weeks, of which four days are software and the rest is your organisation deciding what its retention rules actually are.</p></div>
+      </details>
+      <details>
+        <summary>Is there a deployment on our own machines?</summary>
+        <div class="a"><p>Yes, at Institution. One container image plus PostgreSQL 16, running air-gapped and updating by image replacement. Supported four years from release.</p></div>
+      </details>
+      <details>
+        <summary>Why is there no free admission?</summary>
+        <div class="a"><p>Because a record you have not paid for is a record you will never migrate away from, and we would rather you left than stayed by inertia. Sixty-day trial at full Studio capability, no card taken.</p></div>
+      </details>
+    </section>
+
+    <!-- ═══ CASE 8 — THE WAY OUT ═══ -->
+    <section class="case felt wayout" id="case-8" aria-labelledby="h-8">
+      <div class="case__label"><span class="lbl">Case ix <em>·</em> Way out</span></div>
+      <h2 id="h-8">Sixty days. Every instrument. <em>No card, no call.</em></h2>
+      <p>Bring one disordered corner of the organisation — the contracts folder, the asset list, the file in the shared drive named FINAL_v7_USE_THIS. If Halden hasn’t made it defensible by the sixtieth day, close the tab. We keep nothing, and we will not write to you afterwards.</p>
+      <div class="acts">
+        <a class="brassbtn brassbtn--fill" href="#case-0">Begin the trial</a>
+        <a class="brassbtn" href="#case-7">Write to an engineer</a>
+      </div>
+    </section>
+
+    <!-- ═══ CASE 9 — THE INDEX ═══ -->
+    <footer class="case index" id="case-9" aria-label="Index and imprint">
+      <div class="case__label"><span class="lbl">Case x <em>·</em> Index</span><span class="lbl">Halden AS <em>·</em> Storgata 12, Oslo</span></div>
+      <div class="index__cols">
+        <div><h4>Instruments</h4><ul><li><a href="#case-2">Ledger</a></li><li><a href="#case-2">Atlas</a></li><li><a href="#case-2">Signal</a></li><li><a href="#case-2">Draft</a></li><li><a href="#case-2">Vault</a></li><li><a href="#case-2">Relay</a></li><li><a href="#case-2">Cadence</a></li><li><a href="#case-2">Prospect</a></li></ul></div>
+        <div><h4>Documentation</h4><ul><li><a href="#case-4">Specification</a></li><li><a href="#case-4">HTTP surface</a></li><li><a href="#case-4">Export format</a></li><li><a href="#case-4">Webhook signing</a></li><li><a href="#case-4">Retention schedules</a></li><li><a href="#case-4">Changelog</a></li></ul></div>
+        <div><h4>The house</h4><ul><li><a href="#case-3">Doctrine</a></li><li><a href="#case-3">Who works here</a></li><li><a href="#case-3">How we’re funded</a></li><li><a href="#case-3">Open positions</a></li><li><a href="#case-5">Visitors</a></li><li><a href="#case-3">Writing</a></li></ul></div>
+        <div><h4>Assurance</h4><ul><li><a href="#case-7">Availability record</a></li><li><a href="#case-7">Incident history</a></li><li><a href="#case-7">Sub-processors</a></li><li><a href="#case-7">Penetration tests</a></li><li><a href="#case-7">Continuity fund</a></li><li><a href="#case-7">Residency</a></li></ul></div>
+        <div><h4>Legal</h4><ul><li><a href="#case-7">Terms</a></li><li><a href="#case-7">Privacy notice</a></li><li><a href="#case-7">Processing agreement</a></li><li><a href="#case-7">Accessibility</a></li><li><a href="#case-7">Cookies</a></li><li><a href="#case-7">Imprint</a></li></ul></div>
+      </div>
+      <div class="index__base">
+        <p>Org. 923 118 774 · No third-party requests, no analytics, no cookies. The cabinet is drawn with a single CSS transform driven by three custom properties.</p>
+        <p>© 2019–2026</p>
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+<aside class="hintbar" aria-hidden="true">
+  <p>Drag to pan <kbd>·</kbd> <kbd>←↑↓→</kbd> move <kbd>·</kbd> <kbd>+ −</kbd> zoom <kbd>·</kbd> <kbd>0</kbd> fit</p>
+</aside>
+
+<aside class="minimap" aria-hidden="true">
+  <b class="lbl">Cabinet plan</b>
+  <svg id="mm" viewBox="0 0 4180 2320" preserveAspectRatio="xMidYMid meet"></svg>
+</aside>
+
+<nav class="console" aria-label="Cases">
+  <div class="console__brand">
+    <b>Halden</b>
+    <span class="lbl">The Cabinet</span>
+  </div>
+  <div class="console__nav" id="cases">
+    <button type="button" data-go="case-0" data-n="i">Plate</button>
+    <button type="button" data-go="case-1" data-n="ii">Tenets</button>
+    <button type="button" data-go="case-2" data-n="iii">Specimens</button>
+    <button type="button" data-go="case-3" data-n="iv">Wall text</button>
+    <button type="button" data-go="case-4" data-n="v">Register</button>
+    <button type="button" data-go="case-5" data-n="vi">Visitors</button>
+    <button type="button" data-go="case-6" data-n="vii">Admissions</button>
+    <button type="button" data-go="case-7" data-n="viii">Enquiries</button>
+    <button type="button" data-go="case-8" data-n="ix">Way out</button>
+    <button type="button" data-go="case-9" data-n="x">Index</button>
+  </div>
+  <div class="console__tools">
+    <button type="button" id="zout" aria-label="Zoom out">−</button>
+    <button type="button" id="zfit" class="wide">Fit</button>
+    <button type="button" id="zin" aria-label="Zoom in">+</button>
+    <button type="button" id="vtoggle" class="wide" aria-pressed="false">List view</button>
+  </div>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+
+  var stage = document.getElementById('stage');
+  var plane = document.getElementById('plane');
+  if(!stage || !plane) return;
+
+  var PLANE_W = 4180, PLANE_H = 2320;
+  /* 1.0 is the ceiling: a case is drawn at its true size and never
+     magnified, so type never blurs or outgrows its measure. */
+  var MIN_S = 0.14, MAX_S = 1.0;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var narrow = window.matchMedia('(max-width: 980px)');
+
+  var state = { tx: 0, ty: 0, s: 1 };
+  var cases = Array.prototype.slice.call(plane.querySelectorAll('.case'));
+
+  function spatial(){
+    return document.body.getAttribute('data-view') === 'spatial' && !narrow.matches;
+  }
+
+  function apply(instant){
+    if(instant || (still && still.matches)) plane.setAttribute('data-instant','');
+    plane.style.setProperty('--tx', state.tx.toFixed(1));
+    plane.style.setProperty('--ty', state.ty.toFixed(1));
+    plane.style.setProperty('--s', state.s.toFixed(4));
+    if(instant || (still && still.matches)){
+      /* let the frame commit before transitions are allowed back */
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){ if(!(still && still.matches)) plane.removeAttribute('data-instant'); });
+      });
+    }
+    drawMinimap();
+  }
+
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+  /* centre a rectangle of the plane in the stage */
+  function focusRect(x, y, w, h, pad, instant){
+    var vw = stage.clientWidth, vh = stage.clientHeight - 64;   /* console */
+    pad = pad == null ? 80 : pad;
+    var s = clamp(Math.min((vw - pad*2) / w, (vh - pad*2) / h), MIN_S, MAX_S);
+    state.s = s;
+    state.tx = (vw / 2) - (x + w / 2) * s;
+    state.ty = (vh / 2) - (y + h / 2) * s + 8;
+    apply(instant);
+  }
+
+  function goTo(id, instant){
+    var el = document.getElementById(id);
+    if(!el) return;
+    if(!spatial()){
+      el.scrollIntoView({behavior: (still && still.matches) ? 'auto' : 'smooth', block:'start'});
+      markCurrent(id);
+      return;
+    }
+    focusRect(el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight, 64, instant);
+    markCurrent(id);
+  }
+
+  function fit(instant){
+    if(!spatial()) return;
+    focusRect(0, 0, PLANE_W, PLANE_H, 40, instant);
+    markCurrent(null);
+  }
+
+  function zoom(factor){
+    if(!spatial()) return;
+    var vw = stage.clientWidth, vh = stage.clientHeight - 64;
+    var cx = vw / 2, cy = vh / 2;
+    var ns = clamp(state.s * factor, MIN_S, MAX_S);
+    /* keep the point under the viewport centre fixed */
+    state.tx = cx - (cx - state.tx) * (ns / state.s);
+    state.ty = cy - (cy - state.ty) * (ns / state.s);
+    state.s = ns;
+    apply(false);
+  }
+
+  /* ── current-case marking ────────────────────────────────────── */
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-go]'));
+  function markCurrent(id){
+    buttons.forEach(function(b){
+      if(id && b.getAttribute('data-go') === id) b.setAttribute('aria-current','true');
+      else b.removeAttribute('aria-current');
+    });
+    drawMinimap(id);
+  }
+
+  /* ── minimap ─────────────────────────────────────────────────── */
+  var mm = document.getElementById('mm');
+  var mmView = null, mmRects = {};
+  function buildMinimap(){
+    if(!mm) return;
+    var ns = 'http://www.w3.org/2000/svg';
+    cases.forEach(function(c){
+      var r = document.createElementNS(ns, 'rect');
+      r.setAttribute('x', c.offsetLeft); r.setAttribute('y', c.offsetTop);
+      r.setAttribute('width', c.offsetWidth); r.setAttribute('height', c.offsetHeight);
+      r.setAttribute('class', 'mm-case');
+      r.addEventListener('click', function(){ goTo(c.id); });
+      mm.appendChild(r);
+      mmRects[c.id] = r;
+    });
+    mmView = document.createElementNS(ns, 'rect');
+    mmView.setAttribute('class', 'mm-view');
+    mm.appendChild(mmView);
+  }
+  function drawMinimap(current){
+    if(!mm || !mmView || !spatial()) return;
+    var vw = stage.clientWidth, vh = stage.clientHeight - 64;
+    mmView.setAttribute('x', (-state.tx / state.s));
+    mmView.setAttribute('y', (-state.ty / state.s));
+    mmView.setAttribute('width', (vw / state.s));
+    mmView.setAttribute('height', (vh / state.s));
+    if(current !== undefined){
+      Object.keys(mmRects).forEach(function(k){
+        if(k === current) mmRects[k].setAttribute('data-active','');
+        else mmRects[k].removeAttribute('data-active');
+      });
+    }
+  }
+
+  /* ── dragging ────────────────────────────────────────────────── */
+  var drag = null;
+  stage.addEventListener('pointerdown', function(e){
+    if(!spatial()) return;
+    if(e.target.closest('a, button, summary, input, details, [tabindex]:not(.stage)')) return;
+    drag = {x:e.clientX, y:e.clientY, tx:state.tx, ty:state.ty, id:e.pointerId, moved:false};
+    stage.setAttribute('data-dragging','');
+    plane.setAttribute('data-instant','');
+    try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  stage.addEventListener('pointermove', function(e){
+    if(!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if(Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    state.tx = drag.tx + dx;
+    state.ty = drag.ty + dy;
+    plane.style.setProperty('--tx', state.tx.toFixed(1));
+    plane.style.setProperty('--ty', state.ty.toFixed(1));
+    drawMinimap();
+  });
+  function endDrag(e){
+    if(!drag || (e && e.pointerId !== drag.id)) return;
+    drag = null;
+    stage.removeAttribute('data-dragging');
+    if(!(still && still.matches)) plane.removeAttribute('data-instant');
+    markCurrent(null);
+  }
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+
+  /* ── wheel: pan by default, zoom with a modifier ─────────────── */
+  stage.addEventListener('wheel', function(e){
+    if(!spatial()) return;
+    if(e.ctrlKey || e.metaKey){
+      e.preventDefault();
+      zoom(e.deltaY < 0 ? 1.12 : 0.89);
+      return;
+    }
+    e.preventDefault();
+    plane.setAttribute('data-instant','');
+    state.tx -= e.deltaX;
+    state.ty -= e.deltaY;
+    plane.style.setProperty('--tx', state.tx.toFixed(1));
+    plane.style.setProperty('--ty', state.ty.toFixed(1));
+    drawMinimap();
+    clearTimeout(stage._wt);
+    stage._wt = setTimeout(function(){ if(!(still && still.matches)) plane.removeAttribute('data-instant'); }, 120);
+  }, {passive:false});
+
+  /* ── keyboard ────────────────────────────────────────────────── */
+  stage.addEventListener('keydown', function(e){
+    if(!spatial()) return;
+    var step = e.shiftKey ? 400 : 140;
+    var handled = true;
+    switch(e.key){
+      case 'ArrowLeft':  state.tx += step; break;
+      case 'ArrowRight': state.tx -= step; break;
+      case 'ArrowUp':    state.ty += step; break;
+      case 'ArrowDown':  state.ty -= step; break;
+      case '+': case '=': zoom(1.2); return;
+      case '-': case '_': zoom(0.83); return;
+      case '0': fit(); return;
+      default: handled = false;
+    }
+    if(handled){ e.preventDefault(); apply(true); markCurrent(null); }
+  });
+
+  /* ── focus follows the reader: tabbing into a case brings it up ── */
+  plane.addEventListener('focusin', function(e){
+    if(!spatial()) return;
+    if(drag) return;
+    var c = e.target.closest('.case');
+    if(c) goTo(c.id);
+  });
+
+  /* ── in-page anchors fly instead of jumping ──────────────────── */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[href^="#case-"]');
+    if(!a) return;
+    if(!spatial()) return;
+    e.preventDefault();
+    goTo(a.getAttribute('href').slice(1));
+  });
+
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){ goTo(b.getAttribute('data-go')); });
+  });
+  var zin = document.getElementById('zin'), zout = document.getElementById('zout'), zfit = document.getElementById('zfit');
+  if(zin)  zin.addEventListener('click', function(){ zoom(1.25); });
+  if(zout) zout.addEventListener('click', function(){ zoom(0.8); });
+  if(zfit) zfit.addEventListener('click', function(){ fit(); });
+
+  /* ── the escape hatch ────────────────────────────────────────── */
+  var vt = document.getElementById('vtoggle');
+  if(vt){
+    vt.addEventListener('click', function(){
+      var isList = document.body.getAttribute('data-view') === 'list';
+      document.body.setAttribute('data-view', isList ? 'spatial' : 'list');
+      vt.setAttribute('aria-pressed', String(!isList));
+      vt.textContent = isList ? 'List view' : 'Cabinet view';
+      if(isList){ requestAnimationFrame(function(){ fit(true); }); }
+      else { window.scrollTo(0,0); }
+    });
+  }
+
+  /* ── boot ────────────────────────────────────────────────────── */
+  buildMinimap();
+  if(spatial()){ goTo('case-0', true); }
+  window.addEventListener('resize', function(){
+    if(spatial()) drawMinimap();
+  }, {passive:true});
+  if(narrow.addEventListener) narrow.addEventListener('change', function(){
+    if(spatial()) goTo('case-0', true);
+  });
+
+  /* honour a hash on arrival */
+  if(location.hash && document.getElementById(location.hash.slice(1))){
+    goTo(location.hash.slice(1), true);
+  }
+})();
+</script>
+</body>
+</html>
